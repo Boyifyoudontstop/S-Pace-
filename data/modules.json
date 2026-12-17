@@ -1,0 +1,13 @@
+{
+ "solar_array": {"name":"Solar Array","desc":"Folding atomic-age sun wings. Dead in eclipse.","cost":{"metal":8,"circuits":1},"power_gen":12,"max_level":3,"upgrade_mult":1.6},
+ "reactor": {"name":"Atomic Pile","desc":"Small fission pile. Burns fuel cells, never sleeps.","cost":{"metal":14,"circuits":3,"glass":2},"power_gen":24,"fuel":{"fuel_cell":0.004},"max_level":2,"upgrade_mult":2.0,"requires":["solar_array"]},
+ "battery": {"name":"Battery Bank","desc":"Stores power for eclipse and storms.","cost":{"metal":6,"circuits":1},"caps":{"power":100},"max_level":3,"upgrade_mult":1.5},
+ "co2_scrubber": {"name":"CO2 Scrubber","desc":"Lithium canister scrubbers pull CO2 from the air.","cost":{"metal":6,"circuits":1},"power_draw":1.2,"scrub":0.10,"max_level":3,"upgrade_mult":1.5},
+ "electrolysis": {"name":"Electrolysis Plant","desc":"Splits water into breathable oxygen.","cost":{"metal":8,"circuits":1},"power_draw":2.5,"draw_when":"busy","o2_out":0.12,"water_in":0.30,"max_level":3,"upgrade_mult":1.5},
+ "hydroponics": {"name":"Hydroponics Lab","desc":"Rows of glowing green. Plants make O2 and food.","cost":{"metal":10,"glass":2,"circuits":1},"power_draw":1.5,"plots_per_level":4,"max_level":3,"upgrade_mult":1.6},
+ "storage_tank": {"name":"Storage Tanks","desc":"Extra O2 and water capacity.","cost":{"metal":6},"caps":{"o2":200,"water":100,"food":50},"max_level":3,"upgrade_mult":1.4},
+ "refinery": {"name":"Refinery","desc":"Melts ice and ore into usable stock.","cost":{"metal":10,"circuits":1},"power_draw":3.0,"draw_when":"busy","max_level":2,"upgrade_mult":1.8},
+ "fabricator": {"name":"Fabricator","desc":"The wonder machine. Builds what you can imagine.","cost":{"metal":12,"circuits":2},"power_draw":3.5,"draw_when":"busy","max_level":2,"upgrade_mult":1.8,"requires":["refinery"]},
+ "shield_generator": {"name":"Shield Generator","desc":"A shimmering bubble of charged plasma.","cost":{"metal":10,"circuits":3,"glass":2},"power_draw":4.0,"shield_max":40,"shield_regen":2.0,"max_level":3,"upgrade_mult":1.7,"requires":["fabricator"]},
+ "comms_array": {"name":"Comms Array","desc":"Dish and tubes. Somebody, somewhere, is listening.","cost":{"antenna_dish":1,"circuits":3},"power_draw":2.0,"max_level":1,"requires":["fabricator"]}
+}

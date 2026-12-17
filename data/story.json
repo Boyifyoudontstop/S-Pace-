@@ -1,0 +1,28 @@
+{
+ "acts": {
+  "1": {"name":"Cold Start","goal":"Stabilise air and power. Find your feet."},
+  "2": {"name":"The Ring","goal":"Mine the ring, grow food, raise shields."},
+  "3": {"name":"Signal","goal":"Restore comms. Answer what is calling."},
+  "4": {"name":"Tomorrow","goal":"Choose: carry the future home, or follow it out."}
+ },
+ "beats": [
+  {"id":"wake","act":1,"when":{"time_gte":2},"speaker":"STATION","log":"GOOD MORNING, CREW OF ONE. Station Tomorrow reports: oxygen LOW, power FAILING, crew status... awake. Please remain calm. The future is waiting.","effects":{"set_flags":["woke"]}},
+  {"id":"look_out","act":1,"when":{"time_gte":40},"speaker":"LOG","log":"Through the porthole: Saturnia, a pearl-banded giant, and the ring edge-on like a silver blade. This is a very beautiful place to be in trouble."},
+  {"id":"o2_low","act":1,"when":{"res_lt":["o2",70]},"speaker":"STATION","log":"CAUTION: oxygen reserves under 70 units. Repair the electrolysis plant or grow something green.","effects":{"set_flags":["o2_warned"]}},
+  {"id":"first_haul","act":1,"when":{"stat_gte":["mined_total",1]},"speaker":"LOG","log":"First haul from the ring. It is only ice and rock, but it is ours. The refinery can turn it into everything."},
+  {"id":"first_craft","act":1,"when":{"stat_gte":["crafted_total",1]},"speaker":"LOG","log":"Made something with my own hands. The fabricator logbook has room for ideas. Try combining odd things."},
+  {"id":"first_invention","act":1,"when":{"stat_gte":["discoveries",1]},"speaker":"LOG","log":"It worked. Nobody taught me that. Entered in the blueprint journal."},
+  {"id":"garden","act":1,"when":{"module":"hydroponics"},"speaker":"STATION","log":"Hydroponics lab online. Seeds are in locker nine. Plants breathe out what you breathe in.","effects":{"set_flags":["garden_built"]}},
+  {"id":"act1_end","act":1,"when":{"module":"hydroponics","stat_gte":["crafted_total",2],"time_gte":240},"speaker":"STATION","log":"Core systems nominal. Station Tomorrow will cross the ring plane in three minutes. Dense debris expected. Please enjoy the view.","effects":{"set_act":2}},
+  {"id":"static","act":2,"when":{"act_time_gte":30},"speaker":"RADIO","log":"...kssh... (static) ...the radio receiver is intact but the transmitter dish is gone. Build a comms array to speak back."},
+  {"id":"first_storm","act":2,"when":{"event_resolved":"micrometeoroid_storm"},"speaker":"STATION","log":"Storm survived. Hull integrity recorded. Shield generators are rated for ring-plane dust."},
+  {"id":"shield_up","act":2,"when":{"module":"shield_generator"},"speaker":"STATION","log":"Shield generator online. A soft blue shimmer wraps the station like a hug.","effects":{"set_flags":["shielded"]}},
+  {"id":"wreck_log","act":2,"when":{"stat_gte":["salvaged_wrecks",1]},"speaker":"LOG","log":"Recovered a recorder from the wreck. Captain Hale: 'If you find this, the ring is not what it seems. We heard something sing.'","effects":{"set_flags":["hale_log"],"unlock_recipe":"shield_capacitor"}},
+  {"id":"act2_end","act":2,"when":{"module":"comms_array"},"speaker":"STATION","log":"Comms array online. Transmitting on all channels. Receiving...","effects":{"set_act":3,"trigger_event":"mysterious_signal"}},
+  {"id":"voice","act":3,"when":{"flag":"signal_heard"},"speaker":"RADIO","log":"Four notes. A pattern: the Saturnian ring plane, repeated. It is not noise. It is an invitation, or a lighthouse."},
+  {"id":"decode","act":3,"when":{"flag":"signal_heard","act_time_gte":120},"speaker":"STATION","log":"Signal decoded: coordinates beyond Saturnia, and a navigation blueprint. Fabricate a Navigation Core to proceed.","effects":{"set_flags":["signal_decoded"],"unlock_recipe":"navigation_core"}},
+  {"id":"act3_end","act":3,"when":{"res_gte":["navigation_core",1]},"speaker":"STATION","log":"Navigation core installed. Two courses available: a return trajectory to Earth, or the coordinates of the signal.","effects":{"set_act":4,"set_flags":["choice_pending"]}},
+  {"id":"end_home","act":4,"when":{"flag":"ending_home"},"speaker":"STATION","log":"Course laid in. Tomorrow comes home, carrying everything you learned. Somewhere, a child looks up at a very small, very brave star.","effects":{"ending":"home"}},
+  {"id":"end_signal","act":4,"when":{"flag":"ending_signal"},"speaker":"STATION","log":"Course laid in. Beyond the ring, something bright and patient is waiting. You are not lonely any more.","effects":{"ending":"signal"}}
+ ]
+}

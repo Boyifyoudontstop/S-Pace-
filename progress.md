@@ -35,3 +35,12 @@ Smoke test passes headless (reaches 160 km, 9 km/s cruise, origin shifts). 13 sc
 - Remote ships use ship.gd via spawn_ship, so they get the polished visuals.
 - HUD panel hidden while photo orbit blend > 0.5 (chase_camera.gd).
 - verify.sh (merge-1, merge-2) and net_test.sh pass. Lobby buttons on title card checked: layout OK (harness/runs/merge-1/shots/00_title.png).
+
+## Habitat pivot (branch claude/space-habitat)
+Direction: story survival on "Station Tomorrow", an orbital habitat in Saturnia's ring plane (see docs/design.md).
+Done: headless simulation layer in `scripts/sim/` (state, life support, hydroponics, shields, mining, crafting with
+experimental discovery, event director, story manager) driven by JSON tables in `data/`. Autoload `Sim` ticks at 4 Hz
+and emits UI signals. Tests: `bash harness/sim_test.sh` (27 checks, all pass); `harness/verify.sh --no-shots` still passes.
+Decisions: single resource dict; deterministic hash-based RNG (serialisable, co-op safe); 1 sim second = 1 real second
+by default (`Sim.time_scale`); `Sim.running` is false until the game scene starts it (`Sim.new_game()` also starts).
+Next: 3D habitat interior/exterior, EVA and mining visuals, HUD and crafting UI, Net sync of `Sim.request` and `get_net_state`.
