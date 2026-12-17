@@ -9,6 +9,8 @@ const Hud = preload("res://scripts/hud.gd")
 const Dust = preload("res://scripts/dust.gd")
 const Ambience = preload("res://scripts/ambience.gd")
 const Wonders = preload("res://scripts/wonders.gd")
+const RemoteShips = preload("res://scripts/remote_ships.gd")
+const NetOverlay = preload("res://scripts/net_overlay.gd")
 
 const PLANET_R := 60000.0
 const PLANET_C0 := Vector3(0, -60000.0, 0)
@@ -34,6 +36,8 @@ var sun_light: DirectionalLight3D
 var altitude := 0.0
 var atmosphere := 1.0
 var origin_shifts := 0
+var origin_abs := PackedFloat64Array([0.0, 0.0, 0.0])   # float64 sum of every re-centring shift
+var remote_ships: Node
 var _cloud_t := 0.0
 var _milestones := {}
 
@@ -83,6 +87,15 @@ func _ready() -> void:
 	add_child(dust)
 	hud = Hud.new()
 	add_child(hud)
+	remote_ships = RemoteShips.new()
+	remote_ships.name = "RemoteShips"
+	remote_ships.game = self
+	add_child(remote_ships)
+	var overlay := NetOverlay.new()
+	overlay.game = self
+	overlay.remote_ships = remote_ships
+	overlay.font = hud.font
+	hud.add_child(overlay)
 	ambience = Ambience.new()
 	add_child(ambience)
 
@@ -106,6 +119,19 @@ func spawn_ship(peer_id: int, local: bool) -> Node3D:
 		ship_input.name = "ShipInput"
 		s.add_child(ship_input)
 	return s
+
+
+## Absolute (origin-independent) position: origin_abs + local, kept in float64.
+func abs_of(local: Vector3) -> PackedFloat64Array:
+	return PackedFloat64Array([origin_abs[0] + local.x, origin_abs[1] + local.y, origin_abs[2] + local.z])
+
+func local_of(a: PackedFloat64Array) -> Vector3:
+	return Vector3(a[0] - origin_abs[0], a[1] - origin_abs[1], a[2] - origin_abs[2])
+
+## Park a ship on launch-pad slot `slot` (0 = centre; others alternate along the deck).
+func place_on_pad(s: Node3D, slot: int) -> void:
+	remote_ships.ensure_pad(slot)
+	s.teleport(Vector3(0, 8.4, RemoteShips.slot_z(slot)), Basis(Vector3.RIGHT, PI / 2.0))
 
 func start_flight() -> void:
 	started = true
@@ -190,6 +216,9 @@ func _floating_origin() -> void:
 	for c in world.get_children():
 		if c is Node3D:
 			c.position -= off
+	origin_abs[0] += off.x
+	origin_abs[1] += off.y
+	origin_abs[2] += off.z
 	dust.shift(off)
 	origin_shifts += 1
 

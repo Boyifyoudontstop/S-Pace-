@@ -107,6 +107,8 @@ func _process(delta: float) -> void:
 		idle_t += delta
 	var want_photo: bool = force_orbit or (Input.is_physical_key_pressed(KEY_C)) or (game.started and idle_t > IDLE_SECONDS)
 	photo = move_toward(photo, 1.0 if want_photo else 0.0, delta * 0.35)
+	if game.hud and not game.hud.title.visible:
+		game.hud.panel.visible = game.hud.hud_visible and photo < 0.5
 	if photo > 0.0:
 		orbit_angle += delta * 0.09 * photo
 		orbit_elev = 0.2 + 0.14 * sin(orbit_angle * 0.7)

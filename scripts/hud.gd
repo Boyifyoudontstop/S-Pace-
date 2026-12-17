@@ -1,6 +1,7 @@
 extends CanvasLayer
 ## Retro-futurist HUD + title card. Minimal on purpose: quiet moments matter.
 
+const LobbyUI = preload("res://scripts/lobby_ui.gd")
 const CREAM := Color(0.97, 0.92, 0.78)
 const CHERRY := Color(0.85, 0.12, 0.16)
 const TEAL := Color(0.25, 0.8, 0.75)
@@ -97,6 +98,9 @@ func _ready() -> void:
 	title.set_anchors_preset(Control.PRESET_FULL_RECT)
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(title)
+	var lobby := LobbyUI.new()
+	lobby.font = font
+	title.add_child(lobby)
 	panel.visible = false
 
 func _label(parent: Control, sz: int, col: Color) -> Label:
