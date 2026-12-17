@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Parse-check, headless smoke test, then windowed screenshot capture.
+#   harness/verify.sh [--label name] [--no-shots]
+# Exit: 0 pass, 1 fail, 2 could not run. GODOT env var overrides the console exe.
+set -u
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+GODOT="${GODOT:-$HOME/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe}"
+LABEL="$(date +%Y%m%d-%H%M%S)"; SHOTS=1
+while [ $# -gt 0 ]; do case "$1" in
+	--label) LABEL="$2"; shift 2;; --no-shots) SHOTS=0; shift;; *) echo "unknown arg $1"; exit 2;; esac; done
+[ -x "$GODOT" ] || { echo "Godot not found: $GODOT"; exit 2; }
+RUN="$ROOT/harness/runs/$LABEL"; rm -rf "$RUN"; mkdir -p "$RUN/shots"
+OUT="$RUN/shots"; command -v cygpath >/dev/null && OUT="$(cygpath -m "$RUN/shots")"
+ERRORS='SCRIPT ERROR|Parse Error|SHADER ERROR|Failed to load script|Failed loading resource|ERROR:'
+echo "== import/parse"
+timeout 180 "$GODOT" --headless --import --path "$ROOT" > "$RUN/import.log" 2>&1
+grep -E "$ERRORS" "$RUN/import.log" && { echo "RESULT: FAIL (parse)"; exit 1; }
+echo "== smoke (headless)"
+timeout 300 "$GODOT" --headless --path "$ROOT" -s res://tests/smoke.gd > "$RUN/smoke.log" 2>&1
+CODE=$?; grep -E '^(PASS|FAIL) |HARNESS_RESULT' "$RUN/smoke.log"
+STATUS=0
+grep -E "$ERRORS" "$RUN/smoke.log" && STATUS=1
+grep -q '^HARNESS_RESULT PASS' "$RUN/smoke.log" || STATUS=1
+[ "$CODE" -ne 0 ] && STATUS=1
+if [ "$SHOTS" = 1 ]; then
+	echo "== screenshots (windowed)"
+	timeout 300 "$GODOT" --path "$ROOT" --resolution 1280x720 res://tests/capture.tscn -- --out="$OUT" > "$RUN/capture.log" 2>&1
+	grep -E "$ERRORS" "$RUN/capture.log" && STATUS=1
+	echo "shots: $(ls "$RUN/shots" 2>/dev/null | wc -l) in $RUN/shots"
+fi
+[ "$STATUS" -eq 0 ] && echo "RESULT: PASS ($RUN)" || echo "RESULT: FAIL ($RUN)"
+exit "$STATUS"
