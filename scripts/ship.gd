@@ -32,7 +32,7 @@ func _ready() -> void:
 	_layer(vis)
 	var fill := DirectionalLight3D.new()
 	fill.light_color = Color(0.75, 0.9, 1.0)
-	fill.light_energy = 0.9
+	fill.light_energy = 2.2
 	fill.light_cull_mask = 2
 	fill.shadow_enabled = false
 	fill.rotation = Vector3(deg_to_rad(-35.0), deg_to_rad(25.0), 0.0)

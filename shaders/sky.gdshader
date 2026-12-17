@@ -67,15 +67,17 @@ void sky() {
 
 	// ---- daytime atmosphere ----
 	float h = dot(d, normalize(planet_up));
-	vec3 horizon = vec3(0.82, 0.93, 0.86);
-	vec3 zenith = vec3(0.12, 0.4, 0.78);
-	vec3 day = mix(horizon, zenith, pow(clamp(h, 0.0, 1.0), 0.45));
-	float sun_near = pow(max(sdot, 0.0), 6.0);
-	vec3 warm = vec3(1.0, 0.62, 0.38);
+	vec3 horizon0 = vec3(0.82, 0.93, 0.86);
+	vec3 zenith = vec3(0.06, 0.27, 0.64);
 	float sun_h = dot(sd, normalize(planet_up));
-	float dusk = smoothstep(0.55, 0.05, sun_h);
+	float dusk = smoothstep(0.55, 0.0, sun_h);
+	vec3 warm = vec3(1.0, 0.62, 0.38);
+	vec3 horizon = mix(horizon0, vec3(1.0, 0.72, 0.5), dusk * 0.85);
+	vec3 midsky = mix(vec3(0.42, 0.7, 0.82), vec3(0.5, 0.58, 0.72), dusk * 0.5);
+	vec3 day = mix(horizon, midsky, smoothstep(0.0, 0.22, h));
+	day = mix(day, zenith, smoothstep(0.12, 0.8, h));
+	float sun_near = pow(max(sdot, 0.0), 6.0);
 	day = mix(day, warm * 0.9, sun_near * (0.35 + 0.5 * dusk));
-	day = mix(day, mix(horizon, warm, dusk * 0.6), exp(-abs(h) * 6.0) * 0.55);
 	if (h < 0.0) day = mix(day, vec3(0.45, 0.62, 0.62), smoothstep(0.0, -0.3, h));
 
 	float a = smoothstep(0.0, 1.0, atmosphere);

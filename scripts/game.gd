@@ -8,12 +8,13 @@ const Celestial = preload("res://scripts/celestial.gd")
 const Hud = preload("res://scripts/hud.gd")
 const Dust = preload("res://scripts/dust.gd")
 const Ambience = preload("res://scripts/ambience.gd")
+const Wonders = preload("res://scripts/wonders.gd")
 
 const PLANET_R := 60000.0
 const PLANET_C0 := Vector3(0, -60000.0, 0)
 const SUN_DIR := Vector3(0.55, 0.30, 0.78)  # normalized in use; toward the sun
 const GIANT_POS0 := Vector3(260000, 150000, -620000)
-const GIANT_R := 90000.0
+const GIANT_R := 120000.0
 const FLOAT_LIMIT := 12000.0
 
 var autostart := false      # tests/capture skip the title card
@@ -26,6 +27,7 @@ var celestial: Node3D
 var hud: CanvasLayer
 var dust: Node
 var ambience: Node
+var wonders: Node3D
 var env: Environment
 var sky_mat: ShaderMaterial
 var sun_light: DirectionalLight3D
@@ -35,8 +37,10 @@ var origin_shifts := 0
 var _cloud_t := 0.0
 var _milestones := {}
 
+var _sun := Vector3(0.55, 0.30, 0.78).normalized()
+
 func sun_dir() -> Vector3:
-	return SUN_DIR.normalized()
+	return _sun
 
 func planet_center() -> Vector3:
 	return celestial.home.global_position
@@ -59,6 +63,10 @@ func _ready() -> void:
 	celestial.name = "Celestial"
 	world.add_child(celestial)
 	celestial.build(self)
+	wonders = Wonders.new()
+	wonders.name = "Wonders"
+	world.add_child(wonders)
+	wonders.build(self)
 
 	ship = spawn_ship(Net.local_id(), true)
 	cam = CamScript.new()
@@ -153,6 +161,7 @@ func _build_environment() -> void:
 	env.fog_light_color = Color(0.78, 0.9, 0.88)
 	env.fog_density = 0.00003
 	env.fog_sky_affect = 0.0
+	env.fog_sun_scatter = 0.25
 	env.adjustment_enabled = true
 	env.adjustment_saturation = 1.12
 	env.adjustment_contrast = 1.05
@@ -163,8 +172,8 @@ func _build_environment() -> void:
 	sun_light.light_color = Color(1.0, 0.93, 0.8)
 	sun_light.light_energy = 2.2
 	sun_light.shadow_enabled = true
-	sun_light.directional_shadow_max_distance = 220.0
-	sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun_light.directional_shadow_max_distance = 420.0
+	sun_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	add_child(sun_light)
 	sun_light.look_at_from_position(Vector3.ZERO, -sun_dir(), Vector3.UP)
 
@@ -198,13 +207,17 @@ func _process(delta: float) -> void:
 	var cm: ShaderMaterial = celestial.cloud_mat
 	cm.set_shader_parameter("drift", _cloud_t * 0.004)
 	celestial.shell_mat.set_shader_parameter("visibility", smoothstep(9500.0, 16000.0, altitude + 4000.0 * 0.0))
-	celestial.giant_root.get_child(0).rotate_y(delta * 0.004)
+	_update_sun()
+	celestial.update_sun(_sun, atmosphere)
+	sun_light.look_at_from_position(Vector3.ZERO, -_sun, Vector3.UP if absf(_sun.y) < 0.95 else Vector3.RIGHT)
+	sky_mat.set_shader_parameter("sun_dir", _sun)
 	# environment mood: sunlit blue day -> dark, starlit space
-	env.fog_density = 0.00003 * atmosphere * atmosphere
-	env.fog_light_color = Color(0.78, 0.9, 0.88).lerp(Color(0.05, 0.08, 0.15), 1.0 - atmosphere)
+	env.fog_density = 0.00011 * atmosphere * atmosphere
+	env.fog_light_color = Color(0.95, 0.8, 0.66).lerp(Color(0.05, 0.08, 0.15), 1.0 - atmosphere)
 	env.ambient_light_color = Color(0.5, 0.65, 0.8).lerp(Color(0.16, 0.2, 0.34), 1.0 - atmosphere)
 	env.ambient_light_energy = lerpf(0.25, 0.7, atmosphere)
-	sun_light.light_energy = lerpf(1.7, 1.9, atmosphere)
+	sun_light.light_energy = lerpf(1.9, 2.5, atmosphere)
+	sun_light.light_color = Color(1.0, 0.95, 0.86).lerp(Color(1.0, 0.76, 0.5), atmosphere)
 	var gd := (giant_center() - ship.global_position).length() - GIANT_R
 	var info := ""
 	if gd < 600000.0:
@@ -216,16 +229,50 @@ func _process(delta: float) -> void:
 	ambience.speed_norm = clampf(ship.velocity.length() / 9000.0, 0.0, 1.0)
 	_check_milestones(gd)
 
-func _mark(key: String, cond: bool, title: String, sub: String) -> void:
+func _mark(key: String, cond: bool, title: String, sub: String, chord := 0.0, gain := 1.0) -> void:
 	if cond and not _milestones.has(key):
 		_milestones[key] = true
 		hud.announce(title, sub)
+		if chord > 0.0:
+			ambience.swell(chord, gain)
 
 func _check_milestones(gd: float) -> void:
 	if not started:
 		return
-	_mark("clouds", altitude > 1500.0, "THROUGH THE CLOUDS", "the world falls away")
-	_mark("sky", altitude > 7000.0, "THE SKY THINS", "blue gives way to black")
-	_mark("space", altitude > 14000.0, "THE QUIET", "no sound. no wind. only stars.")
-	_mark("giant", gd < 350000.0, "SATURNIA", "a world of storms, wrapped in rings of ice and light")
-	_mark("ring", gd < 120000.0, "THE RINGS", "ten thousand moons, each catching the sun")
+	_mark("clouds", altitude > 1500.0, "THROUGH THE CLOUDS", "the world falls away", 98.0, 0.5)
+	_mark("sky", altitude > 7000.0, "THE SKY THINS", "blue gives way to black", 110.0, 0.7)
+	_mark("space", altitude > 14000.0, "THE QUIET", "no sound. no wind. only stars.", 82.4, 1.2)
+	_mark("giant", gd < 350000.0, "SATURNIA", "a world of storms, wrapped in rings of ice and light", 110.0, 1.3)
+	_mark("ring", gd < 150000.0, "THE RINGS", "ten thousand moons, each catching the sun", 123.5, 1.4)
+	_check_dawn()
+
+## Sunrise over the planet limb: when in orbit and the sun skims the horizon in front of the ship.
+func _check_dawn() -> void:
+	if _milestones.has("dawn") or altitude < 14000.0:
+		return
+	var to_c := planet_center() - ship.global_position
+	var dist := to_c.length()
+	var limb_dot := -sqrt(maxf(1.0 - (PLANET_R / dist) * (PLANET_R / dist), 0.0))   # sun-direction dot(up) at the horizon
+	var up := -to_c / dist
+	var sd := sun_dir()
+	if absf(sd.dot(up) - limb_dot) < 0.06 and (-ship.global_basis.z).dot(sd) > 0.3:
+		_mark("dawn", true, "ORBITAL SUNRISE", "the thinnest blue line, and then the light", 146.8, 1.5)
+
+## The sun is staged for wonder: warm late-afternoon at the pad, then as you climb it swings to just above
+## the planet limb (orbital sunrise), then in the giant's neighbourhood it comes in from the side so the
+## rings throw their shadow on the planet and glow against the dark.
+func _update_sun() -> void:
+	var s0 := SUN_DIR.normalized()
+	var h0 := Vector3(s0.x, 0.0, s0.z).normalized()
+	var e_day := asin(s0.y)
+	var dist := PLANET_R + maxf(altitude, 0.0)
+	var dip := acos(clampf(PLANET_R / dist, 0.0, 1.0))
+	var e_limb := -dip + deg_to_rad(5.0)
+	var e := lerpf(e_day, e_limb, smoothstep(14000.0, 40000.0, altitude))
+	var s_dawn := h0 * cos(e) + Vector3.UP * sin(e)
+	var gd := (giant_center() - ship.global_position).length() - GIANT_R
+	var k2 := smoothstep(560000.0, 380000.0, gd)
+	var axis: Vector3 = celestial.giant_root.global_basis.y
+	var a0 := (-GIANT_POS0).normalized()
+	var g := (a0.cross(axis).normalized() * 0.85 + axis * 0.45 + a0 * 0.2).normalized()
+	_sun = s_dawn.slerp(g, k2).normalized()

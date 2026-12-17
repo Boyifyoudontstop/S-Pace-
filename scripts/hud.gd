@@ -80,7 +80,7 @@ func _ready() -> void:
 	hint = _label(panel, 14, Color(0.97, 0.92, 0.78, 0.55))
 	hint.position = Vector2(34, 20)
 	hint.size = Vector2(900, 24)
-	hint.text = "W/S throttle · Z full · X cut · mouse/arrows steer · Q/E roll · SHIFT cruise · H hide HUD"
+	hint.text = "W/S throttle · Z full · X cut · mouse/arrows steer · Q/E roll · SHIFT cruise · hold C photo orbit · H hide HUD"
 	banner = _label(panel, 46, CREAM)
 	banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	banner.position = Vector2(0, 150)

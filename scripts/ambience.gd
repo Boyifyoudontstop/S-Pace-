@@ -21,6 +21,16 @@ var noise_lp := 0.0
 var space := 0.0
 var throttle := 0.0
 var speed_norm := 0.0
+var sw_age := -1.0
+var sw_root := 110.0
+var sw_ph := PackedFloat32Array([0, 0, 0, 0, 0, 0])
+var sw_gain := 1.0
+
+## Milestone swell: a slow, bright stacked chord (root, fifth, octave, major ninth/tenth) that blooms and fades.
+func swell(root_hz := 110.0, gain := 1.0) -> void:
+	sw_age = 0.0
+	sw_root = root_hz
+	sw_gain = gain
 
 func _ready() -> void:
 	gen = AudioStreamGenerator.new()
@@ -50,8 +60,8 @@ func _process(delta: float) -> void:
 		var vib := 1.0 + 0.012 * sin(vib_ph * TAU) * (0.4 + 0.6 * space)
 		lead_ph = fmod(lead_ph + lead_f * vib * dt, 1.0)
 		var lead := sin(lead_ph * TAU) + 0.25 * sin(lead_ph * TAU * 2.0)
-		var swell := 0.5 + 0.5 * sin(t * 0.19)
-		var lead_amp := 0.05 + 0.10 * space * swell
+		var swl := 0.5 + 0.5 * sin(t * 0.19)
+		var lead_amp := 0.05 + 0.10 * space * swl
 		# drone pad: root + fifth + octave, slowly detuned
 		var d := 0.0
 		var freqs := [55.0, 82.41, 110.3, 164.9, 220.5, 55.4]
@@ -62,7 +72,18 @@ func _process(delta: float) -> void:
 		# engine rumble (air): low-passed noise
 		noise_lp += (randf() * 2.0 - 1.0 - noise_lp) * 0.04
 		var rumble := noise_lp * 0.9 * throttle * (1.0 - space * 0.7) * (1.0 + speed_norm)
-		var dry := lead * lead_amp + pad + rumble * 0.3
+		var sw := 0.0
+		if sw_age >= 0.0:
+			sw_age += dt
+			var env := smoothstep(0.0, 3.0, sw_age) * exp(-maxf(sw_age - 3.5, 0.0) / 3.2)
+			var ratios := [1.0, 1.5, 2.0, 2.5, 3.0, 4.0]
+			for k in 6:
+				sw_ph[k] = fmod(sw_ph[k] + sw_root * ratios[k] * (1.0 + 0.002 * sin(t * (0.6 + k * 0.17))) * dt, 1.0)
+				sw += sin(sw_ph[k] * TAU) * (0.5 / (1.0 + k * 0.5))
+			sw *= env * 0.16 * sw_gain
+			if sw_age > 22.0:
+				sw_age = -1.0
+		var dry := lead * lead_amp + pad + rumble * 0.3 + sw
 		var wet := echo[echo_i]
 		echo[echo_i] = dry + wet * 0.55
 		echo_i = (echo_i + 1) % echo.size()

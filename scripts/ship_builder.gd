@@ -38,8 +38,8 @@ static func _lathe(y0: float, y1: float, steps: int, scale: float) -> ArrayMesh:
 			var b := a + 1
 			var c2 := a + SEGS + 1
 			var d := c2 + 1
-			st.add_index(a); st.add_index(b); st.add_index(c2)
-			st.add_index(b); st.add_index(d); st.add_index(c2)
+			st.add_index(a); st.add_index(c2); st.add_index(b)
+			st.add_index(b); st.add_index(c2); st.add_index(d)
 	return st.commit()
 
 static func _prism(pts: Array, t: float) -> ArrayMesh:
@@ -72,6 +72,9 @@ static func _mat(col: Color, metal: float, rough: float, clearcoat := 0.0) -> St
 	m.albedo_color = col
 	m.metallic = metal
 	m.roughness = rough
+	m.rim_enabled = true
+	m.rim = 0.35
+	m.rim_tint = 0.4
 	if clearcoat > 0.0:
 		m.clearcoat_enabled = true
 		m.clearcoat = clearcoat
@@ -106,12 +109,12 @@ static func build() -> Node3D:
 	body.rotation.x = -PI / 2.0
 	root.add_child(body)
 
-	var chrome := _mat(Color(0.92, 0.94, 0.97), 1.0, 0.1)
+	var chrome := _mat(Color(0.97, 0.97, 0.99), 0.55, 0.22)
 	var cream := _mat(Color(0.96, 0.9, 0.76), 0.3, 0.32, 0.6)
 	var cherry := _mat(Color(0.78, 0.08, 0.12), 0.4, 0.22, 1.0)
 	var teal := _mat(Color(0.14, 0.62, 0.6), 0.5, 0.25, 0.8)
 	var glass := _glow(Color(1.0, 0.82, 0.45), 1.8)
-	var podglow := _glow(Color(0.35, 1.0, 0.9), 2.5)
+	var podglow := _glow(Color(0.45, 0.95, 0.85), 1.1)
 
 	_inst(body, _lathe(7.2, -7.0, 90, 1.0), chrome, Vector3.ZERO, "Fuselage")
 	_inst(body, _lathe(7.2, 4.3, 24, 1.012), cherry)               # cherry nose cone
@@ -153,8 +156,8 @@ static func build() -> Node3D:
 	var fin_pts := [Vector2(1.5, -1.6), Vector2(4.0, -6.0), Vector2(4.4, -7.7), Vector2(1.5, -6.9)]
 	var fin_mesh := _prism(fin_pts, 0.1)
 	var pod := SphereMesh.new()
-	pod.radius = 0.42
-	pod.height = 1.5
+	pod.radius = 0.3
+	pod.height = 1.1
 	for k in 4:
 		var pivot := Node3D.new()
 		pivot.rotation.y = k * PI / 2.0 + PI / 4.0
