@@ -1,0 +1,5 @@
+{
+ "algae": {"name":"Algae Tank","stage_secs":[40,80,80],"o2":0.012,"co2":0.010,"water":0.006,"food":3,"fibre":0},
+ "lettuce": {"name":"Moon Lettuce","stage_secs":[60,120,120],"o2":0.008,"co2":0.007,"water":0.008,"food":8,"fibre":1},
+ "potato": {"name":"Atomic Potato","stage_secs":[90,180,200],"o2":0.006,"co2":0.005,"water":0.008,"food":16,"fibre":2}
+}

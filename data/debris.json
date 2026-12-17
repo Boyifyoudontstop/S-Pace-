@@ -1,0 +1,9 @@
+{
+ "ice_chunk": {"name":"Ring Ice Chunk","desc":"Clean frozen water. Gold, out here.","time":8,"eva_o2":1.5,"tool_min":0,"yields":{"ice":[3,7]},"rare":{"carbon":0.1}},
+ "iron_rock": {"name":"Iron-Nickel Rock","desc":"Heavy and dull. Smelts to metal.","time":12,"eva_o2":2.0,"tool_min":0,"yields":{"iron_ore":[3,6]},"rare":{"silicate":0.2}},
+ "carbon_rock": {"name":"Carbon Rock","desc":"Soot-dark; feeds fuel and circuits.","time":12,"eva_o2":2.0,"tool_min":0,"yields":{"carbon":[2,5]},"rare":{"ice":0.15}},
+ "silicate_dust": {"name":"Silicate Cloud","desc":"Glittering dust; glass in the making.","time":8,"eva_o2":1.5,"tool_min":0,"yields":{"silicate":[3,6]},"rare":{}},
+ "wreck_hull": {"name":"Wrecked Hull Plate","desc":"Somebody's ship. Good scrap.","time":18,"eva_o2":3.0,"tool_min":0,"yields":{"scrap":[4,9],"metal":[1,3]},"rare":{"salvage":0.5}},
+ "wreck_electronics": {"name":"Wrecked Control Bay","desc":"Tubes, relays, and a lost log.","time":22,"eva_o2":3.5,"tool_min":1,"yields":{"salvage":[2,4],"scrap":[1,3]},"rare":{"exotic_crystal":0.12,"circuits":0.3}},
+ "comet_core": {"name":"Comet Fragment","desc":"Dirty ice from the dawn of the system.","time":20,"eva_o2":3.0,"tool_min":1,"yields":{"ice":[6,12],"carbon":[1,3]},"rare":{"exotic_crystal":0.25}}
+}

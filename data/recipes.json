@@ -1,0 +1,29 @@
+{
+ "stage_o2_mult": [0.15, 0.5, 1.0, 1.0],
+ "recipes": {
+  "refine_water": {"name":"Melt Ice","station":"refinery","time":6,"inputs":{"ice":2},"outputs":{"water":3},"known":true},
+  "smelt_scrap": {"name":"Smelt Scrap","station":"refinery","time":8,"inputs":{"scrap":3},"outputs":{"metal":2},"known":true},
+  "smelt_ore": {"name":"Smelt Ore","station":"refinery","time":8,"inputs":{"iron_ore":2},"outputs":{"metal":2},"known":true},
+  "make_glass": {"name":"Fuse Glass","station":"refinery","time":8,"inputs":{"silicate":2},"outputs":{"glass":1},"known":true},
+  "circuits": {"name":"Etch Circuits","station":"fabricator","time":10,"inputs":{"salvage":2,"carbon":1},"outputs":{"circuits":1},"known":true},
+  "mining_laser": {"name":"Mining Laser","station":"fabricator","time":15,"inputs":{"metal":4,"circuits":1,"glass":1},"outputs":{"mining_laser":1},"known":true},
+  "antenna_dish": {"name":"Antenna Dish","station":"fabricator","time":20,"inputs":{"metal":6,"circuits":2},"outputs":{"antenna_dish":1},"known":true},
+  "hull_plating": {"name":"Hull Plating","station":"fabricator","time":12,"inputs":{"metal":3,"glass":1},"outputs":{"hull_plating":1},"known":false},
+  "fuel_cell": {"name":"Fuel Cell","station":"fabricator","time":12,"inputs":{"carbon":2,"ice":1},"outputs":{"fuel_cell":1},"known":false},
+  "shield_capacitor": {"name":"Shield Capacitor","station":"fabricator","time":18,"inputs":{"circuits":2,"exotic_crystal":1},"outputs":{"shield_capacitor":1},"known":false},
+  "ration_pack": {"name":"Ration Pack","station":"hand","time":0,"inputs":{"plant_fibre":2,"water":2},"outputs":{"ration_pack":1},"known":false},
+  "navigation_core": {"name":"Navigation Core","station":"fabricator","time":30,"inputs":{"circuits":4,"exotic_crystal":1,"glass":2},"outputs":{"navigation_core":1},"known":false}
+ },
+ "experiments": {
+  "glass+metal": {"recipe":"hull_plating","msg":"The glass bonds to the metal and holds. Hull plating!"},
+  "carbon+ice": {"recipe":"fuel_cell","msg":"A cold fizz, then a steady glow. A fuel cell."},
+  "circuits+exotic_crystal": {"recipe":"shield_capacitor","msg":"The crystal hums against the circuit. A shield capacitor."},
+  "plant_fibre+water": {"recipe":"ration_pack","msg":"Pressed and warm. It is almost a meal."}
+ },
+ "item_use": {
+  "hull_plating": {"hull":15},
+  "ration_pack": {"food":12},
+  "fuel_cell": {}
+ },
+ "caps": {"o2":400,"co2":100,"power":60,"food":100,"water":100,"default":200}
+}

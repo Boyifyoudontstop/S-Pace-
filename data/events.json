@@ -1,0 +1,33 @@
+{
+ "config": {"grace":240,"interval_min":240,"interval_max":520,"act_weight_scale":0.25},
+ "events": {
+  "micrometeoroid_storm": {"name":"Micrometeoroid Storm","weight":4,"min_act":1,"warn":60,"duration":40,"hazard":true,
+    "warn_text":"Ring-plane dust front detected. Impact in 60 seconds. Raise shields or brace.",
+    "start_text":"Impacts begin. The hull rings like a bell.","end_text":"The storm passes. Silence, and stars.",
+    "impact":{"rate":0.25,"min":2,"max":5},"counter":{"action":"brace","effect":"shelter"}},
+  "solar_flare": {"name":"Solar Flare","weight":2,"min_act":1,"warn":90,"duration":30,"hazard":true,
+    "warn_text":"Flare observed on the solar limb. Radiation arrives in 90 seconds. Shelter in the core.",
+    "start_text":"Radiation wash. Panels sing with excess power.","end_text":"Flare subsides. Dosimeters settle.",
+    "fx":{"crew_dmg":0.35,"power_gen_mult":2.0},"counter":{"action":"brace","effect":"shelter"}},
+  "hull_breach": {"name":"Hull Breach","weight":1.5,"min_act":1,"warn":12,"duration":150,"hazard":true,
+    "warn_text":"Pressure alarm! Seam failing in the aft ring.",
+    "start_text":"Air is hissing out of the aft seam.","end_text":"The seam is sealed.",
+    "fx":{"o2_leak":0.5},"counter":{"action":"patch_breach","cost":{"metal":3},"resolves":true},"unresolved":{"hull":-10}},
+  "power_surge": {"name":"Power Surge","weight":2,"min_act":1,"warn":20,"duration":5,"hazard":true,
+    "warn_text":"Bus voltage rising. Throw the breaker or lose a bank.",
+    "start_text":"A surge slams the power bus.","end_text":"The bus settles.",
+    "start":{"power_loss":30,"module_damage":0.1},"counter":{"action":"throw_breaker","resolves":true,"when":"warn"}},
+  "ring_shower": {"name":"Ring Debris Shower","weight":3,"min_act":2,"warn":120,"duration":90,"hazard":true,
+    "warn_text":"Crossing a dense ring arc. Light debris incoming. Mining will be rich.",
+    "start_text":"Pebbles patter on the hull. The ring is close enough to touch.","end_text":"The arc recedes.",
+    "impact":{"rate":0.12,"min":1,"max":4},"fx":{"mining_mult":2.0},"counter":{"action":"brace","effect":"shelter"}},
+  "derelict_sighting": {"name":"Derelict Sighting","weight":1.2,"min_act":2,"warn":30,"duration":60,"hazard":false,"one_shot":true,
+    "warn_text":"Radar contact: large object, cold, drifting in the ring.",
+    "start_text":"A derelict ship tumbles past, dark and silent.","end_text":"It is gone into the glitter.",
+    "start":{"set_flag":"derelict_seen"},"fx":{"wreck_bonus":1}},
+  "mysterious_signal": {"name":"Mysterious Signal","weight":0,"min_act":3,"warn":10,"duration":90,"hazard":false,"one_shot":true,
+    "warn_text":"A carrier wave from beyond the ring. It repeats.",
+    "start_text":"Four notes, then silence. Four notes, then silence.","end_text":"The signal fades into the hiss.",
+    "start":{"set_flag":"signal_heard"}}
+ }
+}
