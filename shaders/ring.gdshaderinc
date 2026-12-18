@@ -13,7 +13,10 @@ float ring_density(float r) {
 	d *= 1.0 - 0.7 * smoothstep(0.02, 0.0, abs(u - 0.33));
 	d *= 1.0 - smoothstep(0.88, 0.9, u) * 0.9;                   // A ring ends...
 	d += 0.35 * smoothstep(0.012, 0.0, abs(u - 0.94));           // ...thin bright F ring
-	float fine = 0.7 + 0.3 * vnoise(vec3(u * 520.0, 1.0, 2.0)) + 0.18 * (vnoise(vec3(u * 90.0, 4.0, 7.0)) - 0.5);
-	fine *= 0.85 + 0.15 * sin(u * 900.0 + sin(u * 37.0) * 4.0);
+	float w = fwidth(u);
+	float a1 = 1.0 - smoothstep(0.0006, 0.002, w);
+	float a2 = 1.0 - smoothstep(0.002, 0.006, w);
+	float fine = 0.85 + a1 * (0.3 * (vnoise(vec3(u * 520.0, 1.0, 2.0)) - 0.5)) + 0.18 * (vnoise(vec3(u * 90.0, 4.0, 7.0)) - 0.5);
+	fine *= 1.0 + a2 * 0.15 * (sin(u * 900.0 + sin(u * 37.0) * 4.0) - 0.3);
 	return clamp(d * fine * 1.2, 0.0, 1.0) * edge;
 }

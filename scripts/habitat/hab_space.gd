@@ -7,7 +7,9 @@ const SS = preload("res://scripts/sim/station_state.gd")
 const MOON_R := 4000.0
 const MOON_C := Vector3(0, -4650.0, 0)
 const SAT_R := 9000.0
-const SAT_DIST := 33000.0
+const SAT_DIST := 46000.0
+const RING_ELEV := 21.0       ## degrees the station sits above the ring plane
+const RING_ROLL := -24.0      ## tilt of the ring ellipse on screen
 
 var env: Environment
 var sky_mat: ShaderMaterial
@@ -18,7 +20,7 @@ var ring_mat: ShaderMaterial
 var giant_mat: ShaderMaterial
 var psi := 0.0
 var phase_offset := 0.0       ## shifts the orbit (captures)
-var _sun0 := Vector3(0.7071, 0.7071, 0.0)
+var _sun0 := Vector3(0.6, -0.3, -0.7).normalized()   ## sky-frame sun: lights Saturnia as a gibbous disc
 var sun_energy := 2.4
 var derelict: Node3D
 
@@ -89,10 +91,12 @@ func build() -> void:
 	giant_root = Node3D.new()
 	giant_root.position = c0
 	sky_root.add_child(giant_root)
-	var ch := c0.normalized()
-	var alpha := deg_to_rad(11.0)
-	var ny := (ch - Vector3.RIGHT * ch.dot(Vector3.RIGHT)).normalized()   # tilt toward Saturnia, in the orbit plane
-	var n := (Vector3.RIGHT * cos(alpha) + ny * sin(alpha)).normalized()
+	# ring axis: station sits RING_ELEV above the ring plane; ellipse rolled on screen (computed in world at t=0)
+	var ch := w0
+	var up_p := (Vector3.UP - ch * ch.dot(Vector3.UP)).normalized()
+	var n_w := (up_p * cos(deg_to_rad(RING_ELEV)) - ch * sin(deg_to_rad(RING_ELEV))).normalized()
+	n_w = n_w.rotated(ch, deg_to_rad(RING_ROLL))
+	var n := Basis(Vector3.RIGHT, deg_to_rad(135.0)) * n_w
 	var xb := n.cross(Vector3(0, 0, 1)).normalized()
 	giant_root.basis = Basis(xb, n, xb.cross(n))
 	var g := MeshInstance3D.new()

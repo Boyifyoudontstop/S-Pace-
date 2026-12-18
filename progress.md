@@ -88,3 +88,9 @@ dashboard/banner/typewriter/ticker, hab_panels.gd modal UIs, hab_ui.gd styling),
 - The stand-in tethered scoop was removed from the airlock panel (real EVA replaces it). `start_flight` and `habitat.start` both set `Sim.running = true`.
 - Tests: `harness/verify.sh --no-shots` now also runs sim_test, net_test, eva_test and the new `harness/eva_integration_test.sh` (Begin, E at hatch, EVA, mine, G dock, back inside, ice up). All harness scripts export SPACE_NO_STEAM=1.
 - STILL UNREVIEWED: no screenshots of the interior, the cupola or EVA have been looked at (user was gaming; headless only). Also unchecked by eye: the hand-off fade between interior and EVA (there is none yet) and mouse capture on return.
+
+## Visual review pass 2 (cupola, EVA)
+- Cupola/Saturnia (hab_space.gd): Saturnia now 46000 away (R 9000), ring axis computed so the station sits RING_ELEV=21 deg above the ring plane with the ellipse rolled -24 deg (was a vertical wall: axis ~X). Sky-frame sun changed to (0.6,-0.3,-0.7) so Saturnia shows as a lit gibbous disc; rings warmer/brighter, fine-grain ring noise fades with fwidth (no moire). Cupola: 10 thinner mullions, armillary moved aside (2.1,2.6), orbit chart is now a pedestal with a glowing ringed globe (was a flat yellow disc), solar wings have cream frame, cell texture (HT.m("solar")), chrome ribs, cherry tip lamps. 13_cupola_sunrise uses time_offset -100 facing the sun.
+- EVA: beam widens with range (len*0.06 up to 4.5x); wheel/drum use faint emission so the shadow side reads; exterior solar paddles use the cell texture.
+- Best shots: harness/runs/review-2/shots/11_cupola_saturnia.png, 12_cupola_rings.png, 13_cupola_sunrise.png, 14_cupola_overhead.png; EVA via tests/eva_capture.tscn (e03_mining, e04_station).
+- Still open: airlock lockers are plain slabs; some portholes show flat teal (exterior geometry) from certain angles; tests/hab_capture 06-10 framings are mediocre.

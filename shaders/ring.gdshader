@@ -20,7 +20,7 @@ void fragment() {
 	float u = (rr - RING_IN) / (RING_OUT - RING_IN);
 	// colour: warm cream ice, tan dust, a hint of teal ice in the outer ring
 	float n = vnoise(vec3(u * 60.0, 3.0, 1.0));
-	vec3 col = mix(vec3(1.0, 0.95, 0.84), vec3(0.86, 0.66, 0.46), n * 0.9);
+	vec3 col = mix(vec3(1.0, 0.92, 0.74), vec3(0.95, 0.62, 0.32), n * 0.9);
 	col = mix(col, vec3(0.7, 0.85, 0.86), smoothstep(0.55, 0.95, u) * 0.45);
 	// shadow of the planet on the rings
 	vec3 p = v_obj;
@@ -38,6 +38,6 @@ void fragment() {
 	float light = mix(0.28, 1.0, sun_side) + fwd * 1.1 * (1.0 - sun_side);
 	light *= 1.0 - shadow * 0.93;
 	float fade = smoothstep(200.0, 4000.0, length(VERTEX));
-	ALBEDO = col * light * 1.7 * dim;
-	ALPHA = clamp(dens * (0.72 + 0.4 * fwd * (1.0 - sun_side)), 0.0, 0.92) * fade * clamp(dim * 1.5, 0.0, 1.0);
+	ALBEDO = col * light * 2.2 * dim;
+	ALPHA = clamp(dens * (0.62 + 0.4 * fwd * (1.0 - sun_side)), 0.0, 0.92) * fade * clamp(dim * 1.5, 0.0, 1.0);
 }

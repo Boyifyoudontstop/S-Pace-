@@ -129,6 +129,25 @@ static func m(key: String) -> StandardMaterial3D:
 		"leaf": r = _std(Color(0.25, 0.7, 0.25), 0.0, 0.6)
 		"soil": r = _std(Color(0.22, 0.14, 0.09), 0.0, 0.9)
 		"white": r = _std(Color(0.92, 0.93, 0.94), 0.0, 0.5)
+		"solar":
+			# photovoltaic cells: deep blue with silver busbars, 0.25 m cells (UVs are metres)
+			r = _std(Color.WHITE, 0.1, 0.55)
+			var n := 128
+			var img := Image.create(n, n, false, Image.FORMAT_RGB8)
+			for y in n:
+				for x in n:
+					var fx := fposmod(float(x), n / 4.0)
+					var fy := fposmod(float(y), n / 4.0)
+					var c := Color(0.05, 0.11, 0.34).lerp(Color(0.12, 0.25, 0.55), float(y % 32) / 64.0)
+					if fx < 1.5 or fy < 1.5:
+						c = Color(0.72, 0.76, 0.8)
+					elif fposmod(float(x), n / 12.0) < 0.8:
+						c = Color(0.55, 0.62, 0.7)
+					img.set_pixel(x, y, c)
+			r.albedo_texture = _tex(img)
+			r.emission_enabled = true
+			r.emission = Color(0.04, 0.1, 0.3)
+			r.emission_energy_multiplier = 0.8
 		"ghost":
 			r = _std(Color(0.2, 0.9, 0.85, 0.22), 0.0, 0.5)
 			r.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

@@ -2,6 +2,7 @@ extends RefCounted
 ## Stand-in exterior of Station Tomorrow (drum + spinning wheel + airlock collar) so the EVA has a home to
 ## return to. The habitat/interior agent can replace this; EVA only needs `airlock` (zone-local position).
 const Pod = preload("res://scripts/eva/pod_builder.gd")
+const HT = preload("res://scripts/habitat/hab_theme.gd")
 
 static func build(parent: Node3D) -> Dictionary:
 	var cream := Pod.mat(Color(0.93, 0.89, 0.78), 0.12, 0.45)
@@ -11,7 +12,7 @@ static func build(parent: Node3D) -> Dictionary:
 	var root := Node3D.new()
 	root.name = "StationTomorrow"
 	parent.add_child(root)
-	Pod.part(root, Pod.cyl(10, 10, 70), cream, Vector3.ZERO, Vector3(0, 0, 90))
+	Pod.part(root, Pod.cyl(10, 10, 70), Pod.mat(Color(0.93, 0.89, 0.78), 0.05, 0.5, Color(0.6, 0.54, 0.44), 0.35), Vector3.ZERO, Vector3(0, 0, 90))
 	Pod.part(root, Pod.sphere(10), cream, Vector3(-35, 0, 0))
 	Pod.part(root, Pod.cyl(10.2, 10.2, 6), cherry, Vector3(-18, 0, 0), Vector3(0, 0, 90))
 	Pod.part(root, Pod.cyl(10.2, 10.2, 6), cherry, Vector3(18, 0, 0), Vector3(0, 0, 90))
@@ -21,7 +22,7 @@ static func build(parent: Node3D) -> Dictionary:
 	var tor := TorusMesh.new()
 	tor.inner_radius = 33.0
 	tor.outer_radius = 39.0
-	Pod.part(rotor, tor, cream, Vector3.ZERO, Vector3(0, 0, 90))
+	Pod.part(rotor, tor, Pod.mat(Color(0.93, 0.89, 0.78), 0.0, 0.6, Color(0.6, 0.54, 0.44), 0.55), Vector3.ZERO, Vector3(0, 0, 90))
 	for k in 4:
 		var a := TAU * k / 4.0 + PI / 4.0
 		Pod.between(rotor, Vector3.ZERO, Vector3(0, cos(a), sin(a)) * 34.0, 0.9, steel)
@@ -33,7 +34,7 @@ static func build(parent: Node3D) -> Dictionary:
 	for sgn in [-1.0, 1.0]:
 		var bx := BoxMesh.new()
 		bx.size = Vector3(14, 0.3, 40)
-		Pod.part(root, bx, Pod.mat(Color(0.1, 0.2, 0.45), 0.6, 0.3, Color(0.05, 0.15, 0.4), 0.6), Vector3(-22, 14.0 * sgn, 0))
+		Pod.part(root, bx, HT.m("solar"), Vector3(-22, 14.0 * sgn, 0))
 	var collar := TorusMesh.new()
 	collar.inner_radius = 5.0
 	collar.outer_radius = 7.0

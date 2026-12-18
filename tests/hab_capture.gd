@@ -63,7 +63,7 @@ func _run() -> void:
 	sim.core.s["modules"]["hydroponics"]["plots"][1]["progress"] = 100.0
 	sim.core.s["modules"]["hydroponics"]["plots"][2]["progress"] = 150.0
 	await _wait(30)
-	await _shot("05_hydroponics", 2, Vector3(0.3, 0, 0.8), PI, 0.05)
+	await _shot("05_hydroponics", 2, Vector3(0.0, 0, 0.6), PI, 0.0)
 	await _shot("06_fab", 3, Vector3(0, 0, 0.8), PI, 0.0)
 	await _shot("07_airlock", 4, Vector3(0, 0, 1.0), PI, 0.0)
 	await _shot("08_power", 5, Vector3(0.5, 0, 1.0), PI, 0.0)
@@ -75,7 +75,8 @@ func _run() -> void:
 	hab.time_offset = 60.0
 	await _shot("12_cupola_rings", 0, Vector3(0, 5.0, 2.0), -0.35, 0.05, true, true)
 	hab.time_offset = 0.0
-	await _shot("13_cupola_sunrise", 0, Vector3(0, 5.0, 2.0), -0.9, -0.1, true, true)
+	hab.time_offset = -100.0
+	await _shot("13_cupola_sunrise", 0, Vector3(-0.6, 5.0, -0.4), PI + 0.67, 0.08, true, true)
 	hab.time_offset = 300.0
 	await _shot("14_cupola_overhead", 0, Vector3(0, 5.0, 2.0), 0.0, 0.9, true, true)
 	hab.time_offset = 0.0

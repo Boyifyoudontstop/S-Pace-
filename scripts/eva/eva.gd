@@ -611,7 +611,7 @@ func _process(delta: float) -> void:
 		var tn: Node3D = target["node"]
 		var bpos := tn.global_position - (tn.global_position - a).normalized() * float(target["rad"]) * lerpf(1.0, 0.4, target["prog"]) * 0.85
 		var len := a.distance_to(bpos)
-		var w := 1.0 + 0.25 * sin(clock * 40.0)
+		var w := (1.0 + 0.25 * sin(clock * 40.0)) * clampf(len * 0.06, 1.0, 4.5)   # widens with range so it stays visible
 		for n in [_beam, _beam_core]:
 			var y := (bpos - a).normalized()
 			var x := y.cross(Vector3.UP).normalized()

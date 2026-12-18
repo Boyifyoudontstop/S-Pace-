@@ -225,9 +225,9 @@ func _cupola() -> void:
 	HB.arc_slab(self, 4.88, 5.25, y0 + 0.95, y0 + 1.05, 0, TAU, HT.m("chrome"), 6.0, false)
 	var top := y0 + 4.0
 	HB.arc_slab(self, 4.7, 5.3, top, top + 0.3, 0, TAU, HT.m("teal_s"), 6.0)
-	for i in 16:
-		var a := TAU * i / 16.0
-		HB.box(self, P(5.1, a, (y0 + 1.05 + top) * 0.5), Vector3(0.12, top - y0 - 1.0, 0.22), HT.m("chrome"), -a)
+	for i in 10:
+		var a := TAU * i / 10.0
+		HB.box(self, P(5.1, a, (y0 + 1.05 + top) * 0.5), Vector3(0.1, top - y0 - 1.0, 0.16), HT.m("chrome"), -a)
 	# dome ribs
 	for i in 12:
 		var a := TAU * i / 12.0
@@ -247,10 +247,11 @@ func _cupola() -> void:
 	HB.sph(self, Vector3(0, top + 2.8, 0), 0.25, HT.glow(HT.CHERRY, 2.5))
 	# armillary at the centre
 	var arm := Node3D.new()
-	arm.position = Vector3(0, y0 + 1.5, 0)
+	var oo := Vector3(2.1, 0, 2.6)   # off to the side so the windows stay clear
+	arm.position = oo + Vector3(0, y0 + 1.5, 0)
 	add_child(arm)
-	HB.cyl(self, Vector3(0, y0 + 0.5, 0), 0.45, 1.0, HT.m("bake"), Vector3.ZERO, 0.3)
-	HB.cyl(self, Vector3(0, y0 + 0.08, 0), 0.7, 0.16, HT.m("chrome"))
+	HB.cyl(self, oo + Vector3(0, y0 + 0.5, 0), 0.45, 1.0, HT.m("bake"), Vector3.ZERO, 0.3)
+	HB.cyl(self, oo + Vector3(0, y0 + 0.08, 0), 0.7, 0.16, HT.m("chrome"))
 	HB.sph(arm, Vector3.ZERO, 0.18, HT.m("brass"))
 	for i in 3:
 		var ring := HB.torus(arm, Vector3.ZERO, 0.45 + i * 0.12, 0.48 + i * 0.12, HT.m("brass"), Vector3(PI / 2 * i * 0.5, i * 1.0, 0))
@@ -275,8 +276,13 @@ func _cupola() -> void:
 	HB.cyl(tube, Vector3(0, 0.6, 0), 0.15, 0.1, HT.m("chrome"))
 	add_interactable("scope", tel.position + Vector3(0, 1.2, 0), "Telescope", -1)
 	add_interactable("orbit_chart", P(-3.2, 0.3, y0) + Vector3(0, 1.0, 0), "Orbit chart", -1)
-	HB.box(self, P(-3.4, 0.3, y0 + 0.6), Vector3(0.9, 1.2, 0.9), HT.m("bake"))
-	HB.sph(self, P(-3.4, 0.3, y0 + 1.5), 0.32, HT.glow(HT.AMBER, 1.2))
+	# orbit chart: a chrome-trimmed pedestal carrying a little glowing ringed planet
+	HB.cyl(self, P(-3.4, 0.3, y0 + 0.55), 0.42, 1.1, HT.m("bake"), Vector3.ZERO, 0.3)
+	HB.cyl(self, P(-3.4, 0.3, y0 + 1.12), 0.5, 0.06, HT.m("chrome"))
+	HB.cyl(self, P(-3.4, 0.3, y0 + 1.3), 0.03, 0.4, HT.m("chrome"))
+	var gp := P(-3.4, 0.3, y0 + 1.65)
+	HB.sph(self, gp, 0.2, HT.glow(HT.AMBER, 0.7))
+	HB.torus(self, gp, 0.3, 0.4, HT.m("brass"), Vector3(0.35, 0, 0.3))
 
 func _exterior() -> void:
 	# ring roof ribs, mast and antennae so the wheel reads from the cupola
@@ -302,10 +308,17 @@ func _exterior() -> void:
 			var wing := Node3D.new()
 			wing.transform = xf * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(8.0 * s)), Vector3(s * 7.5, 1.5, 6.0))
 			holder.add_child(wing)
-			HB.box(wing, Vector3.ZERO, Vector3(11.0, 0.12, 8.0), _solar_mat() if holder == bt else HT.m("ghost"), 0.0, holder == bt)
 			if holder == bt:
-				HB.box(wing, Vector3(0, 0.1, 0), Vector3(11.0, 0.05, 0.12), HT.m("chrome"), 0.0, false)
-				HB.box(wing, Vector3(0, 0.1, 0), Vector3(0.12, 0.05, 8.0), HT.m("chrome"), 0.0, false)
+				# 1950s paddle wing: cream frame, cell field, chrome boom and ribs, cherry tip lamp
+				HB.box(wing, Vector3.ZERO, Vector3(11.0, 0.16, 8.0), HT.m("cream_s"), 0.0, true)
+				HB.box(wing, Vector3(0, 0.09, 0), Vector3(10.5, 0.05, 7.5), HT.m("solar"), 0.0, false)
+				HB.box(wing, Vector3(-s * 5.5, 0.0, 0), Vector3(0.3, 0.3, 8.2), HT.m("chrome"), 0.0, false)
+				for k in 3:
+					HB.box(wing, Vector3(0, 0.0, -2.7 + k * 2.7), Vector3(11.1, 0.2, 0.18), HT.m("chrome"), 0.0, false)
+				var lamp := HB.sph(wing, Vector3(s * 5.6, 0.2, -4.0), 0.22, HT.glow(HT.CHERRY, 2.5))
+				lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			else:
+				HB.box(wing, Vector3.ZERO, Vector3(11.0, 0.12, 8.0), HT.m("ghost"), 0.0, false)
 	machines["solar_array"] = {"built": bt, "ghost": gt}
 	# comms dish above the command deck
 	var cb := Node3D.new()
