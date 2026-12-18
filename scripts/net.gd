@@ -58,11 +58,13 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(func(): join_failed.emit("Could not reach host."); leave())
 	multiplayer.server_disconnected.connect(func(): leave(); server_lost.emit())
+	(func(): Sim.sim_event.connect(_fwd_sim_event)).call_deferred()   # Sim autoload loads after Net
 	_init_steam()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if steam_ok:
 		steam.run_callbacks()   # lobby signals and SteamMultiplayerPeer's connection callbacks
+	_sim_sync(delta)
 
 func solo() -> void:
 	leave()
@@ -97,6 +99,7 @@ func join(ip: String, port := DEFAULT_PORT) -> int:
 	return OK
 
 func leave() -> void:
+	Sim.is_authority = true
 	if multiplayer.multiplayer_peer and not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer):
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -268,6 +271,7 @@ func lan_addresses() -> Array:
 	return out
 
 func _on_connected() -> void:
+	Sim.is_authority = false   # the host runs the simulation now; we mirror it
 	_tune(1)
 	rpc_id(1, "srv_register", player_name)
 	joined.emit()
@@ -321,6 +325,7 @@ func srv_register(pname: String) -> void:
 		return
 	var id := multiplayer.get_remote_sender_id()
 	players[id] = pname.substr(0, 16)
+	Sim.add_crew(id)
 	rpc("cl_lobby", players, in_game)
 	lobby_changed.emit()
 
@@ -370,3 +375,64 @@ func send_note(note: Dictionary) -> void:
 @rpc("any_peer", "reliable")
 func rx_note(note: Dictionary) -> void:
 	note_received.emit(multiplayer.get_remote_sender_id(), note)
+
+# ================================================================== Sim sync (host authoritative)
+## The host owns the simulation (and its event director). Clients forward Sim.request() to the host,
+## the host answers with the result, broadcasts Sim.get_net_state() ~3 Hz (reliable) and forwards every
+## sim event (warnings, beats...) so the same banners fire everywhere.
+const SIM_SYNC_HZ := 3.0
+var _sim_acc := 0.0
+var _sim_dirty := false
+var _req_n := 0
+
+## Client side (called by Sim.request when Sim.is_authority is false).
+func sim_remote_request(action: String, args: Dictionary, who: String) -> Dictionary:
+	if not online or multiplayer.is_server():
+		return {"ok": false, "msg": "no host"}
+	_req_n += 1
+	rpc_id(1, "srv_sim_request", _req_n, action, args, who)
+	return {"ok": true, "pending": true, "req": _req_n, "msg": "sent to host"}
+
+@rpc("any_peer", "reliable")
+func srv_sim_request(req: int, action: String, args: Dictionary, who: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := multiplayer.get_remote_sender_id()
+	if not players.has(sender):
+		return
+	Sim.add_crew(sender)
+	if who == "" or who == "1":
+		who = str(sender)   # clients can't speak as the host
+	var r: Dictionary = Sim.request(action, args, who)
+	_sim_dirty = true
+	rpc_id(sender, "cl_sim_result", req, action, args, r)
+
+@rpc("authority", "reliable")
+func cl_sim_result(req: int, action: String, args: Dictionary, result: Dictionary) -> void:
+	Sim.request_done.emit(req, action, args, result)
+
+@rpc("authority", "reliable")
+func cl_sim_state(d: Dictionary) -> void:
+	if multiplayer.is_server():
+		return
+	Sim.apply_net_state(d)
+	Sim.ticked.emit(Sim.core.hud_summary())
+
+@rpc("authority", "reliable")
+func cl_sim_event(e: Dictionary) -> void:
+	if multiplayer.is_server():
+		return
+	Sim.dispatch_remote([e])
+
+func _fwd_sim_event(e: Dictionary) -> void:
+	if online and multiplayer.is_server() and has_peers():
+		rpc("cl_sim_event", e)
+
+func _sim_sync(delta: float) -> void:
+	if not online or not multiplayer.is_server() or not has_peers() or not Sim.running:
+		return
+	_sim_acc += delta
+	if _sim_acc >= 1.0 / SIM_SYNC_HZ or (_sim_dirty and _sim_acc >= 0.1):
+		_sim_acc = 0.0
+		_sim_dirty = false
+		rpc("cl_sim_state", Sim.get_net_state())
