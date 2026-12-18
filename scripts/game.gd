@@ -11,6 +11,7 @@ const Ambience = preload("res://scripts/ambience.gd")
 const Wonders = preload("res://scripts/wonders.gd")
 const RemoteShips = preload("res://scripts/remote_ships.gd")
 const NetOverlay = preload("res://scripts/net_overlay.gd")
+const Habitat = preload("res://scripts/habitat/habitat.gd")
 
 const PLANET_R := 60000.0
 const PLANET_C0 := Vector3(0, -60000.0, 0)
@@ -38,6 +39,7 @@ var atmosphere := 1.0
 var origin_shifts := 0
 var origin_abs := PackedFloat64Array([0.0, 0.0, 0.0])   # float64 sum of every re-centring shift
 var remote_ships: Node
+var habitat: Node = null     # the station interior (the default game); flight is the F5 debug path
 var _cloud_t := 0.0
 var _milestones := {}
 
@@ -144,15 +146,20 @@ func start_flight() -> void:
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
+		if e.physical_keycode == KEY_F5 and (habitat != null or not started):
+			debug_flight()
+			return
+		if habitat != null:
+			return   # the habitat owns the keyboard
 		match e.physical_keycode:
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 				if not started:
-					start_flight()
+					begin_habitat()
 			KEY_H:
 				hud.toggle_hud()
 			KEY_ESCAPE:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif e is InputEventMouseButton and e.pressed and started:
+	elif e is InputEventMouseButton and e.pressed and started and habitat == null:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _build_environment() -> void:
@@ -305,3 +312,31 @@ func _update_sun() -> void:
 	var a0 := (-GIANT_POS0).normalized()
 	var g := (a0.cross(axis).normalized() * 0.85 + axis * 0.45 + a0 * 0.2).normalized()
 	_sun = s_dawn.slerp(g, k2).normalized()
+
+## The real game start: wake up inside Station Tomorrow. (The old launch/flight stays on F5.)
+func begin_habitat() -> void:
+	if habitat != null:
+		return
+	started = true
+	hud.show_title(false)
+	hud.panel.visible = false
+	world.visible = false
+	sun_light.visible = false
+	ship.frozen = true
+	ship_input.enabled = false
+	habitat = Habitat.new()
+	habitat.name = "Habitat"
+	habitat.game = self
+	add_child(habitat)
+	habitat.start()
+
+## Debug: leave the station and fly the rocket.
+func debug_flight() -> void:
+	if habitat != null:
+		habitat.queue_free()
+		habitat = null
+	world.visible = true
+	sun_light.visible = true
+	cam.current = true
+	hud.panel.visible = hud.hud_visible
+	start_flight()

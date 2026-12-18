@@ -44,3 +44,32 @@ and emits UI signals. Tests: `bash harness/sim_test.sh` (27 checks, all pass); `
 Decisions: single resource dict; deterministic hash-based RNG (serialisable, co-op safe); 1 sim second = 1 real second
 by default (`Sim.time_scale`); `Sim.running` is false until the game scene starts it (`Sim.new_game()` also starts).
 Next: 3D habitat interior/exterior, EVA and mining visuals, HUD and crafting UI, Net sync of `Sim.request` and `get_net_state`.
+
+## Habitat interior (claude/space-core): the game now starts inside Station Tomorrow
+Code: `scripts/habitat/` (habitat.gd orchestrator, hab_station.gd shell + walking, hab_rooms.gd room contents, hab_space.gd the
+view outside, hab_theme/hab_build procedural materials and mesh helpers, hab_player.gd, hab_audio.gd), `scripts/ui/` (hab_hud.gd dial
+dashboard/banner/typewriter/ticker, hab_panels.gd modal UIs, hab_ui.gd styling), `shaders/hab_moon.gdshader`.
+- Title "Begin" -> `Game.begin_habitat()`. F5 (title or in-station) = old rocket flight via `Game.debug_flight()`. Lobby buttons untouched.
+- Layout: ring corridor (8 module rooms: quarters, command, hydroponics, fabrication, airlock, power, shield, life support), a spoke to the
+  spire base with a lift up to the glass cupola (y=5). Round portholes, riveted cream/teal panels (procedural textures), chrome, bakelite.
+- Outside: the station orbits a moon in the ring plane. The sky (stars, sun, Saturnia + rings) turns once per `ORBIT_PERIOD` about the X axis,
+  so Saturnia and the sun rise over the moon limb; the eclipse (sim `sun`=0) matches the sun going behind the moon. Derelict drifts by on that event.
+- Controls: WASD walk, mouse look, Shift run, E use (look at things), B brace, J log, Esc closes UI / frees mouse, H hide UI, F1-F4 debug
+  events (storm, breach, surge, flare), F5 flight. Telescope in the cupola zooms.
+- Interactables: breaker levers (toggle modules), power/life/shield consoles, station computer (build/upgrade/repair), fabricator and
+  refinery (recipes, EXPERIMENT slots, blueprint journal), hydroponics troughs/console (plant/harvest, 3D plants grow with Sim), radio (act goal,
+  ending choice), airlock (EVA hook + tethered scoop stand-in using `mine`), bunk (log), breach (patch), lift, telescope, orbit chart.
+- Events: red alarm beacons + vignette + banner with countdown; camera shake and sparks on hull hits; surge = flicker then blackout, E on breakers throws it;
+  breach = sparks, hiss that grows near it, patch with E; flare = orange vignette; signal = four notes.
+- Act 1 opening: dark start, emergency lights, directive chain (solar breaker -> scrubber+electrolysis -> repair -> O2 stable -> haul -> refinery -> craft -> hydroponics)
+  with computer voice typewriter. The cold open switches solar/scrubber/electrolysis off and adds a spare-parts locker (+8 metal, 3 circuits, 2 glass),
+  because the sim table has no way to get the first circuits otherwise.
+- EVA hook: airlock panel calls `game.start_eva()` if it exists; `station.airlock` (Node3D outside the hatch) is the EVA start point;
+  `habitat.return_from_eva()` puts the player back at the airlock. Merge with claude/space-eva still to do.
+- Tests: `tests/hab_smoke.gd` (headless: build, walk, levers, panels, build/plant, breach, surge, cupola), `tests/game_begin_smoke.gd` (Begin then F5),
+  both in verify.sh. `tests/hab_capture.tscn` is the windowed capture (interior rooms, cupola views, HUD, crafting UI, alarm) and is wired into verify.sh.
+- Harness scripts now export `SPACE_NO_STEAM=1`. net.gd is untouched here: the EVA branch carries the headless/no-Steam guard.
+- NOT YET DONE / UNVERIFIED: no windowed screenshot has been taken (user was using the machine) so every visual is unreviewed: expect to tune
+  Saturnia framing and brightness, ring tilt, moon look, light levels (lots of omni lights), textures, label orientations, the dome ribs,
+  hydroponics plant look, door plaque orientation. The lift-down yaw and plot interactables need a hands-on check. No footsteps, no volumetric fog.
+  Not built: saving, difficulty menu, co-op sync of the habitat view, a real EVA integration, shield bubble visual outside, comms/shield dish exteriors beyond ghosts.

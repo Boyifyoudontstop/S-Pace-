@@ -3,6 +3,7 @@
 # floating-origin shift; the host must see the client's ship at the right ABSOLUTE position.
 #   harness/net_test.sh   -> exit 0 pass, 1 fail. GODOT env var overrides the console exe.
 set -u
+export SPACE_NO_STEAM=1   # never init Steam from test runs
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT:-$HOME/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe}"
 [ -x "$GODOT" ] || { echo "Godot not found: $GODOT"; exit 2; }

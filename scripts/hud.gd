@@ -41,10 +41,10 @@ class Title extends Control:
 		draw_string(font, Vector2(0, c.y + 50), "FUTURE", HORIZONTAL_ALIGNMENT_CENTER, s.x, 108, Color(0.9, 0.14, 0.18))
 		draw_string(font, Vector2(2, c.y + 52), "FUTURE", HORIZONTAL_ALIGNMENT_CENTER, s.x, 108, Color(0.97, 0.92, 0.78, 0.35))
 		draw_rect(Rect2(s.x * 0.5 - 300, c.y + 78, 600, 4), Color(0.25, 0.8, 0.75))
-		draw_string(font, Vector2(0, c.y + 118), "A VOYAGE BEYOND THE BLUE", HORIZONTAL_ALIGNMENT_CENTER, s.x, 26, Color(0.97, 0.92, 0.78, 0.9))
+		draw_string(font, Vector2(0, c.y + 118), "THE LAST CREW OF STATION TOMORROW", HORIZONTAL_ALIGNMENT_CENTER, s.x, 26, Color(0.97, 0.92, 0.78, 0.9))
 		var blink := 0.55 + 0.45 * sin(t * 3.0)
-		draw_string(font, Vector2(0, s.y * 0.88), "PRESS  ENTER  TO  LAUNCH", HORIZONTAL_ALIGNMENT_CENTER, s.x, 30, Color(0.97, 0.92, 0.78, blink))
-		draw_string(font, Vector2(0, s.y * 0.93), "W/S throttle   mouse / arrows steer   Q/E roll   SHIFT cruise   H hide HUD", HORIZONTAL_ALIGNMENT_CENTER, s.x, 16, Color(0.97, 0.92, 0.78, 0.6))
+		draw_string(font, Vector2(0, s.y * 0.88), "PRESS  ENTER  TO  BEGIN", HORIZONTAL_ALIGNMENT_CENTER, s.x, 30, Color(0.97, 0.92, 0.78, blink))
+		draw_string(font, Vector2(0, s.y * 0.93), "WASD walk   mouse look   E use   B brace   J log   H hide HUD   (F5: flight debug)", HORIZONTAL_ALIGNMENT_CENTER, s.x, 16, Color(0.97, 0.92, 0.78, 0.6))
 
 class Gauge extends Control:
 	var owner_hud

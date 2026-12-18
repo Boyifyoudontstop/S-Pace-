@@ -3,6 +3,7 @@
 #   harness/verify.sh [--label name] [--no-shots]
 # Exit: 0 pass, 1 fail, 2 could not run. GODOT env var overrides the console exe.
 set -u
+export SPACE_NO_STEAM=1   # never init Steam from test runs
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT:-$HOME/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe}"
 LABEL="$(date +%Y%m%d-%H%M%S)"; SHOTS=1
@@ -22,9 +23,22 @@ STATUS=0
 grep -E "$ERRORS" "$RUN/smoke.log" && STATUS=1
 grep -q '^HARNESS_RESULT PASS' "$RUN/smoke.log" || STATUS=1
 [ "$CODE" -ne 0 ] && STATUS=1
+echo "== begin/flight switch (headless)"
+timeout 300 "$GODOT" --headless --path "$ROOT" -s res://tests/game_begin_smoke.gd > "$RUN/begin.log" 2>&1
+grep -E "^(PASS|FAIL) |HARNESS_RESULT" "$RUN/begin.log"
+grep -E "$ERRORS" "$RUN/begin.log" && STATUS=1
+grep -q "^HARNESS_RESULT PASS" "$RUN/begin.log" || STATUS=1
+echo "== habitat smoke (headless)"
+timeout 300 "$GODOT" --headless --path "$ROOT" -s res://tests/hab_smoke.gd > "$RUN/hab_smoke.log" 2>&1
+HCODE=$?; grep -E '^(PASS|FAIL) |HARNESS_RESULT' "$RUN/hab_smoke.log"
+grep -E "$ERRORS" "$RUN/hab_smoke.log" && STATUS=1
+grep -q '^HARNESS_RESULT PASS' "$RUN/hab_smoke.log" || STATUS=1
+[ "$HCODE" -ne 0 ] && STATUS=1
 if [ "$SHOTS" = 1 ]; then
 	echo "== screenshots (windowed)"
 	timeout 300 "$GODOT" --path "$ROOT" --resolution 1280x720 res://tests/capture.tscn -- --out="$OUT" > "$RUN/capture.log" 2>&1
+	timeout 300 "$GODOT" --path "$ROOT" --resolution 1280x720 res://tests/hab_capture.tscn -- --out="$OUT" > "$RUN/hab_capture.log" 2>&1
+	grep -E "$ERRORS" "$RUN/hab_capture.log" && STATUS=1
 	grep -E "$ERRORS" "$RUN/capture.log" && STATUS=1
 	echo "shots: $(ls "$RUN/shots" 2>/dev/null | wc -l) in $RUN/shots"
 fi
