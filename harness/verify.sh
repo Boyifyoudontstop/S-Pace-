@@ -3,6 +3,7 @@
 #   harness/verify.sh [--label name] [--no-shots]
 # Exit: 0 pass, 1 fail, 2 could not run. GODOT env var overrides the console exe.
 set -u
+export SPACE_NO_STEAM=1
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT:-$HOME/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe}"
 LABEL="$(date +%Y%m%d-%H%M%S)"; SHOTS=1

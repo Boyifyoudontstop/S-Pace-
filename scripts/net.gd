@@ -115,6 +115,8 @@ func leave() -> void:
 # ================================================================== Steam
 
 func _init_steam() -> void:
+	if DisplayServer.get_name() == "headless" or OS.get_environment("SPACE_NO_STEAM") != "":
+		return   # never touch the Steam session from headless/test runs
 	if not Engine.has_singleton("Steam"):
 		return   # GodotSteam not installed: ENet only
 	steam = Engine.get_singleton("Steam")
@@ -429,7 +431,7 @@ func _fwd_sim_event(e: Dictionary) -> void:
 		rpc("cl_sim_event", e)
 
 func _sim_sync(delta: float) -> void:
-	if not online or not multiplayer.is_server() or not has_peers() or not Sim.running:
+	if not online or not multiplayer.is_server() or not has_peers():
 		return
 	_sim_acc += delta
 	if _sim_acc >= 1.0 / SIM_SYNC_HZ or (_sim_dirty and _sim_acc >= 0.1):

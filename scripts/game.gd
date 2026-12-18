@@ -11,6 +11,7 @@ const Ambience = preload("res://scripts/ambience.gd")
 const Wonders = preload("res://scripts/wonders.gd")
 const RemoteShips = preload("res://scripts/remote_ships.gd")
 const NetOverlay = preload("res://scripts/net_overlay.gd")
+const Eva = preload("res://scripts/eva/eva.gd")   # EVA mining (space-eva)
 
 const PLANET_R := 60000.0
 const PLANET_C0 := Vector3(0, -60000.0, 0)
@@ -38,6 +39,7 @@ var atmosphere := 1.0
 var origin_shifts := 0
 var origin_abs := PackedFloat64Array([0.0, 0.0, 0.0])   # float64 sum of every re-centring shift
 var remote_ships: Node
+var eva: Node   # EVA mining controller (space-eva)
 var _cloud_t := 0.0
 var _milestones := {}
 
@@ -96,6 +98,10 @@ func _ready() -> void:
 	overlay.remote_ships = remote_ships
 	overlay.font = hud.font
 	hud.add_child(overlay)
+	eva = Eva.new()   # EVA mining (space-eva)
+	eva.name = "Eva"
+	add_child(eva)
+	eva.setup(self)
 	ambience = Ambience.new()
 	add_child(ambience)
 
@@ -105,6 +111,13 @@ func _ready() -> void:
 		ship.frozen = true
 		ship_input.enabled = false
 		hud.show_title(true)
+
+## EVA entry points (the station airlock calls these).
+func start_eva() -> void:
+	eva.start_eva()
+
+func end_eva() -> Dictionary:
+	return eva.end_eva()
 
 func spawn_ship(peer_id: int, local: bool) -> Node3D:
 	var s := ShipScript.new()

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Headless habitat-simulation tests. Exit: 0 pass, 1 fail, 2 could not run.
 set -u
+export SPACE_NO_STEAM=1
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GODOT="${GODOT:-$HOME/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe}"
 [ -x "$GODOT" ] || { echo "Godot not found: $GODOT"; exit 2; }

@@ -44,3 +44,12 @@ and emits UI signals. Tests: `bash harness/sim_test.sh` (27 checks, all pass); `
 Decisions: single resource dict; deterministic hash-based RNG (serialisable, co-op safe); 1 sim second = 1 real second
 by default (`Sim.time_scale`); `Sim.running` is false until the game scene starts it (`Sim.new_game()` also starts).
 Next: 3D habitat interior/exterior, EVA and mining visuals, HUD and crafting UI, Net sync of `Sim.request` and `get_net_state`.
+
+## EVA mining + co-op Sim sync (branch claude/space-eva)
+- EVA: `game.start_eva()` / `game.end_eva()` (debug key F9). The local ship node becomes a bubble-canopy mining pod (scripts/eva/pod_builder.gd) flown by scripts/eva/eva.gd in a ring debris field (debris_field.gd: ~110 minable tumbling chunks per data/debris.json types, MultiMesh far field, moonlets, a derelict Sputnik-style satellite) beside a stand-in Station Tomorrow exterior (station_exterior.gd; replace with the real one, EVA only needs `station["airlock"]`). Zone sits in Saturnia's ring plane (child of giant_root, so the floating origin handles it).
+- Controls: mouse steer, W/S, A/D strafe, Space/Ctrl up/down, Q/E roll, Shift boost, X brake, hold LMB or F to mine, G dock at airlock (deposits cargo via Sim.request("mine", ...) per cargo unit). Pod O2/fuel/hull with warnings; cargo cap 8; Sim "ring_shower" event spawns fast rocks with red incoming markers and hull damage. Wrecks needing tool_min 1 require the mining_laser resource.
+- Co-op: net.gd host-authoritative Sim sync: clients' Sim.request -> RPC to host, result back via Sim.request_done; host broadcasts get_net_state at 3 Hz (reliable), forwards all sim events, adds crew on join. Ship pose carries "e" (in EVA) so remote pods render as pods; mined chunks sync via Net notes.
+- Net/headless: Steam init is skipped when headless or SPACE_NO_STEAM is set (harness scripts set it).
+- Tests: harness/eva_test.sh (new), net_test.sh (extended: client mine -> host resources; host change + event -> client), sim_test.sh, verify.sh --no-shots all pass.
+- Screenshots: tests/eva_capture.tscn (windowed) was run once early (harness/runs/eva3/*.png: awe confirmed, HUD OK); a final re-run is pending (user is gaming; no windowed runs). Beam is thin at range; wheel shading is dark on the shadow side.
+- Merge notes: game.gd edits are small and marked (space-eva); ship.gd get_net_state adds "e"; Sim.request forwards when not authority; the game scene must set Sim.running = true.

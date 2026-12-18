@@ -13,6 +13,10 @@ var t0 := 0.0
 var phase := 0
 var phase_t := 0.0
 var truth := {}
+var notes := {}
+var warned := 0
+var req_result := {}
+var host_ok := true
 var done := false
 
 func _initialize() -> void:
@@ -32,7 +36,9 @@ func _setup() -> void:
 		if net.join("127.0.0.1", port) != OK:
 			_fail("client could not connect")
 			return
-	net.note_received.connect(func(_id, n): truth = n)
+	net.note_received.connect(func(_id, n): notes.merge(n, true); if n.has("abs"): truth = n)
+	root.get_node("Sim").event_warned.connect(func(_i): warned += 1)
+	root.get_node("Sim").request_done.connect(func(_r, _a, _g, res): req_result = res)
 	var G = load("res://scripts/game.gd")
 	game = G.new()
 	game.autostart = true
@@ -55,7 +61,7 @@ func _process(_d: float) -> bool:
 	if done or game == null:
 		return false
 	var net: Node = root.get_node("Net")
-	if _now() > 60.0:
+	if _now() > 90.0:
 		_fail("timeout in phase %d" % phase)
 		return false
 	var rs: Node = game.remote_ships
@@ -82,9 +88,27 @@ func _process(_d: float) -> bool:
 						print("FAIL host unexpectedly shifted"); ok = false
 					print(("PASS" if err <= TOL else "FAIL") + " remote ship absolute position error %.3f m (tol %.1f)" % [err, TOL])
 					ok = ok and err <= TOL
-					print("NET_RESULT ", "PASS" if ok else "FAIL")
+					host_ok = ok
+					_next(3)
+			3:
+				if notes.has("mined"):
+					var res: Dictionary = root.get_node("Sim").state()["res"]
+					var c := float(res.get("ice", 0.0)) > 0.0
+					print(("PASS" if c else "FAIL") + " client mine request changed host resources (ice=%.1f)" % float(res.get("ice", 0.0)))
+					host_ok = host_ok and c
+					root.get_node("Sim").request("mine", {"debris": "iron_rock"}, "1")
+					root.get_node("Sim").running = true   # the game scene normally starts the sim
+					root.get_node("Sim").core.trigger_event("micrometeoroid_storm")
+					net.send_note({"host_mined": true})
+					_next(4)
+			4:
+				if notes.has("client_saw"):
+					var ok2: bool = bool(notes["client_saw"])
+					print(("PASS" if ok2 else "FAIL") + " host resource change + event warning reached the client")
+					host_ok = host_ok and ok2
+					print("NET_RESULT ", "PASS" if host_ok else "FAIL")
 					done = true
-					quit(0 if ok else 1)
+					quit(0 if host_ok else 1)
 	else:
 		match phase:
 			0:
@@ -108,7 +132,27 @@ func _process(_d: float) -> bool:
 					print("client sent truth, shifts=", game.origin_shifts)
 					_next(4)
 			4:
-				if _now() - phase_t > 4.0:
+				if _now() - phase_t > 1.5:
+					var r: Dictionary = root.get_node("Sim").request("mine", {"debris": "ice_chunk"}, str(net.local_id()))
+					print("client request returned: ", r)
+					_next(5)
+			5:
+				if not req_result.is_empty():
+					print(("PASS" if req_result.get("ok", false) else "FAIL") + " host answered the client's mine request: ", req_result.get("yields", {}))
+					net.send_note({"mined": true})
+					_next(6)
+			6:
+				if notes.has("host_mined"):
+					_next(7)
+			7:
+				if _now() - phase_t > 1.0:
+					var res: Dictionary = root.get_node("Sim").state()["res"]
+					var ok := float(res.get("iron_ore", 0.0)) > 0.0 and float(res.get("ice", 0.0)) > 0.0 and warned >= 1
+					print((("PASS" if ok else "FAIL")) + " client sees host state (iron_ore=%.1f ice=%.1f warnings=%d)" % [float(res.get("iron_ore", 0.0)), float(res.get("ice", 0.0)), warned])
+					net.send_note({"client_saw": ok})
+					_next(8)
+			8:
+				if _now() - phase_t > 1.5:
 					done = true
 					quit(0)
 	return false
