@@ -625,7 +625,7 @@ func _update_story(s: Dictionary) -> void:
 		text = "Watch the O2 dial. Hold on until it climbs steadily."
 	elif int(s["stats"]["mined_total"]) < 2:
 		stage = 4
-		text = "Stock up: haul ice and ore with the tethered scoop at the Airlock."
+		text = "Stock up: take the mining pod out through the Airlock and haul ice and ore."
 		target = _ipos("airlock")
 	elif not mods.has("refinery"):
 		stage = 5

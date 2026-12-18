@@ -15,6 +15,7 @@ signal module_changed(id: String, level: int)
 signal crew_died(info: Dictionary)
 signal failed(cause: String)
 signal ending(id: String)
+signal request_done(req: int, action: String, args: Dictionary, result: Dictionary)   ## client: the host answer
 signal sim_event(info: Dictionary)   ## every output event, for anything not covered above
 
 const TICK_HZ := 4.0
@@ -47,9 +48,19 @@ func _physics_process(delta: float) -> void:
 		ticked.emit(core.hud_summary())
 
 func request(action: String, args: Dictionary = {}, who: String = "1") -> Dictionary:
+	if not is_authority:   # co-op client: forward to the host (answer arrives via request_done)
+		return Net.sim_remote_request(action, args, str(Net.local_id()) if who == "1" else who)
 	var r: Dictionary = core.do_action(action, args, who)
 	_dispatch(core.drain())
 	return r
+
+func add_crew(id: Variant) -> void:
+	if core != null and not core.s["crew"].has(str(id)):
+		Core.SS.add_crew(core.s, id)
+
+## Client: replay an event the host emitted (state itself comes via apply_net_state).
+func dispatch_remote(events: Array) -> void:
+	_dispatch(events)
 
 func state() -> Dictionary:
 	return core.s

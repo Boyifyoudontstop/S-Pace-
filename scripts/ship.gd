@@ -106,7 +106,7 @@ func _set_flame(f: float) -> void:
 	_light.light_energy = f * 8.0 * flick
 
 func get_net_state() -> Dictionary:
-	return {"p": global_position, "q": global_basis.get_rotation_quaternion(), "v": velocity, "t": throttle, "b": boosting}
+	return {"p": global_position, "q": global_basis.get_rotation_quaternion(), "v": velocity, "t": throttle, "b": boosting, "e": has_meta("eva")}
 
 func apply_net_state(d: Dictionary) -> void:
 	global_transform = Transform3D(Basis(d["q"]), d["p"])

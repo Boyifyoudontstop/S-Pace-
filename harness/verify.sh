@@ -34,6 +34,11 @@ HCODE=$?; grep -E '^(PASS|FAIL) |HARNESS_RESULT' "$RUN/hab_smoke.log"
 grep -E "$ERRORS" "$RUN/hab_smoke.log" && STATUS=1
 grep -q '^HARNESS_RESULT PASS' "$RUN/hab_smoke.log" || STATUS=1
 [ "$HCODE" -ne 0 ] && STATUS=1
+for t in sim_test net_test eva_test eva_integration_test; do
+	echo "== $t (headless)"
+	bash "$ROOT/harness/$t.sh" | tail -1 | tee "$RUN/$t.result"
+	grep -q 'RESULT: PASS' "$RUN/$t.result" || STATUS=1
+done
 if [ "$SHOTS" = 1 ]; then
 	echo "== screenshots (windowed)"
 	timeout 300 "$GODOT" --path "$ROOT" --resolution 1280x720 res://tests/capture.tscn -- --out="$OUT" > "$RUN/capture.log" 2>&1

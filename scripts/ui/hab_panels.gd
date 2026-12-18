@@ -432,33 +432,11 @@ func _radio() -> void:
 		r.add_child(UI.button("COURSE SIGNAL: follow the light beyond Saturnia", func(): act("choose", {"option": "signal"}), HT.CHERRY, false, 17))
 
 func _airlock() -> void:
-	var s := _s()
 	_title.text = "AIRLOCK 1"
 	_body.add_child(_stores_line())
 	var c := _card()
-	c.add_child(UI.label("EVA SUIT LOCKER", 18, HT.AMBER))
+	c.add_child(UI.label("EVA SUIT LOCKER: mine the ring, dock with G to deposit", 18, HT.AMBER))
 	c.add_child(UI.button("SUIT UP AND CYCLE THE LOCK", func(): eva_requested.emit(), HT.TEAL, false))
-	var c2 := _card()
-	c2.add_child(UI.label("TETHERED SCOOP: quick haul from the airlock", 18, HT.AMBER))
-	c2.add_child(UI.label("The manipulator arm reels debris in from the ring. Costs a little station O2 per haul.", 13, Color(HT.CREAM, 0.7)))
-	var has_laser: bool = float(s["res"].get("mining_laser", 0.0)) >= 1.0
-	for id in SD.debris():
-		var d: Dictionary = SD.debris()[id]
-		var need: int = int(d["tool_min"])
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		c2.add_child(row)
-		var nl := UI.label(str(d["name"]), 15)
-		nl.custom_minimum_size = Vector2(260, 0)
-		row.add_child(nl)
-		var ys: Array = []
-		for k in d["yields"]:
-			ys.append(UI.nice(k))
-		var il := UI.label("%s   O2 -%.1f%s" % [", ".join(ys), float(d["eva_o2"]), "   needs mining laser" if need > 0 and not has_laser else ""], 13, Color(HT.CREAM, 0.7))
-		il.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(il)
-		var did: String = id
-		row.add_child(UI.button("HAUL", func(): act("mine", {"debris": did}), HT.TEAL, need > 0 and not has_laser))
 
 func _log() -> void:
 	var s := _s()

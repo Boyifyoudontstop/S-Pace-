@@ -12,6 +12,7 @@ const Wonders = preload("res://scripts/wonders.gd")
 const RemoteShips = preload("res://scripts/remote_ships.gd")
 const NetOverlay = preload("res://scripts/net_overlay.gd")
 const Habitat = preload("res://scripts/habitat/habitat.gd")
+const Eva = preload("res://scripts/eva/eva.gd")   # EVA mining (space-eva)
 
 const PLANET_R := 60000.0
 const PLANET_C0 := Vector3(0, -60000.0, 0)
@@ -40,6 +41,7 @@ var origin_shifts := 0
 var origin_abs := PackedFloat64Array([0.0, 0.0, 0.0])   # float64 sum of every re-centring shift
 var remote_ships: Node
 var habitat: Node = null     # the station interior (the default game); flight is the F5 debug path
+var eva: Node   # EVA mining controller (space-eva)
 var _cloud_t := 0.0
 var _milestones := {}
 
@@ -98,6 +100,11 @@ func _ready() -> void:
 	overlay.remote_ships = remote_ships
 	overlay.font = hud.font
 	hud.add_child(overlay)
+	eva = Eva.new()   # EVA mining (space-eva)
+	eva.name = "Eva"
+	add_child(eva)
+	eva.setup(self)
+	eva.eva_ended.connect(_on_eva_ended)
 	ambience = Ambience.new()
 	add_child(ambience)
 
@@ -107,6 +114,43 @@ func _ready() -> void:
 		ship.frozen = true
 		ship_input.enabled = false
 		hud.show_title(true)
+
+## EVA entry points (the station airlock calls these). From the habitat, the interior is parked
+## (hidden, input off) while the pod flies; the eva_ended signal brings the player back to the airlock room.
+func start_eva() -> void:
+	if eva.active:
+		return
+	if habitat != null:
+		habitat.process_mode = Node.PROCESS_MODE_DISABLED
+		habitat.visible = false
+		habitat.hud.visible = false
+		habitat.panels.visible = false
+		habitat.audio.stream_paused = true
+		world.visible = true
+		sun_light.visible = true
+		cam.current = true
+	eva.start_eva()
+
+func end_eva() -> Dictionary:
+	return eva.end_eva()
+
+func _on_eva_ended(_sum: Dictionary) -> void:
+	if habitat == null:
+		return
+	world.visible = false
+	sun_light.visible = false
+	ship.frozen = true
+	ship_input.enabled = false
+	hud.panel.visible = false
+	habitat.process_mode = Node.PROCESS_MODE_INHERIT
+	habitat.visible = true
+	habitat.hud.visible = true
+	habitat.panels.visible = true
+	habitat.audio.stream_paused = false
+	habitat.player.current = true
+	habitat.return_from_eva()
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func spawn_ship(peer_id: int, local: bool) -> Node3D:
 	var s := ShipScript.new()
@@ -136,6 +180,7 @@ func place_on_pad(s: Node3D, slot: int) -> void:
 	s.teleport(Vector3(0, 8.4, RemoteShips.slot_z(slot)), Basis(Vector3.RIGHT, PI / 2.0))
 
 func start_flight() -> void:
+	Sim.running = true
 	started = true
 	ship.frozen = false
 	ship_input.enabled = true

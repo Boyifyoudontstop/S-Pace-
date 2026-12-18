@@ -253,7 +253,7 @@ static func _airlock(S: Node3D, h: Node3D) -> void:
 	B(h, 0, 0.02, 6.6, 3.0, 0.03, 2.0, HT.m("black"))
 	for i in 6:
 		B(h, -1.25 + i * 0.5, 0.04, 6.6, 0.22, 0.02, 2.0, HT.glow(Color(1.0, 0.8, 0.1), 0.5))
-	S.add_interactable("airlock", S.rpos(4, Vector3(0, 1.3, 6.6)), "Airlock hatch: EVA and ring scoop", 4)
+	S.add_interactable("airlock", S.rpos(4, Vector3(0, 1.3, 6.6)), "Airlock hatch: EVA mining pod", 4)
 	for side in [-1, 1]:
 		for i in 3:
 			var z := 1.5 + i * 1.8
