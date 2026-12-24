@@ -36,7 +36,7 @@ static func _panel(base: Color) -> Array:
 		for x in n:
 			var u := float(x) / n
 			var v := float(y) / n
-			var c := base * (1.0 + noise.get_noise_2d(x * 0.4, y * 2.5) * 0.05)
+			var c := base * (1.0 + noise.get_noise_2d(x, y) * 0.06)
 			c.a = 1.0
 			var hh := 0.55
 			var fu := fposmod(u, 0.5)
@@ -75,24 +75,51 @@ static func _panel(base: Color) -> Array:
 			nimg.set_pixel(x, y, Color(nv.x * 0.5 + 0.5, nv.y * 0.5 + 0.5, nv.z * 0.5 + 0.5))
 	return [_tex(img), _tex(nimg)]
 
-static func _checker() -> ImageTexture:
-	var n := 128
+static func _checker() -> Array:
+	var n := 256
 	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
+	var nimg := Image.create(n, n, false, Image.FORMAT_RGB8)
 	var noise := FastNoiseLite.new()
-	noise.frequency = 0.1
+	noise.frequency = 0.08
+	var grime := FastNoiseLite.new()
+	grime.frequency = 0.02
+	grime.seed = 5
+	var half := n / 2.0
 	for y in n:
 		for x in n:
-			var cx := int(x / (n / 2.0))
-			var cy := int(y / (n / 2.0))
-			var c: Color = CREAM if (cx + cy) % 2 == 0 else TEAL_D.lerp(TEAL, 0.25)
-			c *= 1.0 + noise.get_noise_2d(x, y) * 0.06
-			var gx := fposmod(float(x), n / 2.0)
-			var gy := fposmod(float(y), n / 2.0)
-			if gx < 1.2 or gy < 1.2:
-				c *= 0.6
+			var cx := int(x / half)
+			var cy := int(y / half)
+			var light := (cx + cy) % 2 == 0
+			var c: Color = Color(0.66, 0.62, 0.5) if light else Color(0.07, 0.27, 0.27)
+			# per-tile tone drift, fine speckle and grime
+			c *= 1.0 + (float((cx * 7 + cy * 13) % 5) - 2.0) * 0.025
+			c *= 1.0 + noise.get_noise_2d(x, y) * 0.07 + grime.get_noise_2d(x, y) * 0.12
+			var gx := fposmod(float(x), half)
+			var gy := fposmod(float(y), half)
+			var dg := minf(minf(gx, half - gx), minf(gy, half - gy))
+			var hh := 1.0
+			if dg < 1.5:
+				c *= 0.45
+				hh = 0.0
+			elif dg < 3.0:
+				hh = 0.6 + dg * 0.13
 			c.a = 1.0
 			img.set_pixel(x, y, c)
-	return _tex(img)
+			var s := hh
+			nimg.set_pixel(x, y, Color(0.5, 0.5, 1.0))
+			if dg < 3.0:
+				var side := Vector2(0.0, 0.0)
+				if dg == gx:
+					side.x = 1.0
+				elif dg == half - gx:
+					side.x = -1.0
+				elif dg == gy:
+					side.y = 1.0
+				else:
+					side.y = -1.0
+				var tilt := (1.0 - s) * 0.5 if dg >= 1.5 else 0.0
+				nimg.set_pixel(x, y, Color(0.5 - side.x * tilt, 0.5 - side.y * tilt, 1.0))
+	return [_tex(img), _tex(nimg)]
 
 static func _std(c: Color, metal := 0.0, rough := 0.6) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -107,7 +134,7 @@ static func m(key: String) -> StandardMaterial3D:
 	var r: StandardMaterial3D
 	match key:
 		"cream", "teal", "dark":
-			var base: Color = {"cream": CREAM, "teal": TEAL, "dark": TEAL_D}[key]
+			var base: Color = {"cream": Color(0.70, 0.67, 0.6), "teal": Color(0.11, 0.42, 0.41), "dark": TEAL_D}[key]
 			r = _std(Color.WHITE, 0.15, 0.5)
 			var t: Array = _panel(base)
 			r.albedo_texture = t[0]
@@ -115,20 +142,25 @@ static func m(key: String) -> StandardMaterial3D:
 			r.normal_texture = t[1]
 			r.normal_scale = 0.8
 		"floor":
-			r = _std(Color.WHITE, 0.0, 0.28)
-			r.albedo_texture = _checker()
-		"chrome": r = _std(CHROME, 1.0, 0.16)
-		"steel": r = _std(Color(0.55, 0.58, 0.6), 0.9, 0.38)
+			r = _std(Color.WHITE, 0.0, 0.42)
+			r.metallic_specular = 0.35
+			var ft: Array = _checker()
+			r.albedo_texture = ft[0]
+			r.normal_enabled = true
+			r.normal_texture = ft[1]
+			r.normal_scale = 0.6
+		"chrome": r = _std(Color(0.66, 0.69, 0.72), 0.9, 0.4)
+		"steel": r = _std(Color(0.42, 0.45, 0.47), 0.85, 0.45)
 		"bake": r = _std(BAKE, 0.0, 0.22)
-		"cherry": r = _std(CHERRY, 0.1, 0.25)
+		"cherry": r = _std(Color(0.72, 0.09, 0.12), 0.1, 0.35)
 		"brass": r = _std(BRASS, 1.0, 0.3)
-		"cream_s": r = _std(CREAM, 0.0, 0.4)
-		"teal_s": r = _std(TEAL, 0.0, 0.35)
+		"cream_s": r = _std(Color(0.72, 0.68, 0.58), 0.0, 0.5)
+		"teal_s": r = _std(Color(0.11, 0.42, 0.41), 0.1, 0.42)
 		"black": r = _std(Color(0.02, 0.02, 0.025), 0.0, 0.5)
 		"rubber": r = _std(Color(0.08, 0.08, 0.09), 0.0, 0.9)
 		"leaf": r = _std(Color(0.25, 0.7, 0.25), 0.0, 0.6)
 		"soil": r = _std(Color(0.22, 0.14, 0.09), 0.0, 0.9)
-		"white": r = _std(Color(0.92, 0.93, 0.94), 0.0, 0.5)
+		"white": r = _std(Color(0.7, 0.71, 0.72), 0.0, 0.55)
 		"solar":
 			# photovoltaic cells: deep blue with silver busbars, 0.25 m cells (UVs are metres)
 			r = _std(Color.WHITE, 0.1, 0.55)
@@ -154,6 +186,7 @@ static func m(key: String) -> StandardMaterial3D:
 			r.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			r.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_: r = _std(Color.MAGENTA)
+	r.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	_mats[key] = r
 	return r
 

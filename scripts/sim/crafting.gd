@@ -111,3 +111,22 @@ static func use_item(s: Dictionary, id: String) -> Dictionary:
 	if u.has("food"):
 		SS.add_res(s, "food", float(u["food"]))
 	return {"ok": true, "msg": "used " + id}
+
+## Blueprint fragments (EVA scanner). A recipe with a "bp" entry is learned once it has collected all its fragments.
+## Returns {learned, have, need}.
+static func add_fragment(s: Dictionary, id: String, out: Array) -> Dictionary:
+	var r: Dictionary = recipe(id)
+	if r.is_empty():
+		return {"learned": false, "have": 0, "need": 0}
+	if is_known(s, id):
+		return {"learned": false, "have": 0, "need": 0, "known": true}
+	var need: int = int(r.get("bp", {}).get("fragments", 1))
+	var fr: Dictionary = s["fragments"]
+	var have: int = int(fr.get(id, 0)) + 1
+	fr[id] = have
+	var learned := have >= need
+	if learned:
+		learn(s, id, out)
+		s["stats"]["discoveries"] = int(s["stats"]["discoveries"]) + 1
+		s["journal"].append({"key": "scan", "recipe": id, "t": s["time"], "result": "success"})
+	return {"learned": learned, "have": have, "need": need}

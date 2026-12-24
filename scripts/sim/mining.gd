@@ -1,9 +1,11 @@
 extends RefCounted
-## Mining yield model per debris type. EVA/pod trips cost station O2 (suit refill).
+## Mining yield model per debris type. The O2 cost of a trip is the suit refill (see SimCore.suit_refill).
 const SS = preload("res://scripts/sim/station_state.gd")
 const SD = preload("res://scripts/sim/sim_data.gd")
 
 static func tool_level(s: Dictionary) -> int:
+	if SS.get_res(s, "plasma_cutter") >= 1.0:
+		return 2
 	return 1 if SS.get_res(s, "mining_laser") >= 1.0 else 0
 
 static func yield_mult(s: Dictionary) -> float:
@@ -15,11 +17,7 @@ static func mine(s: Dictionary, debris_id: String, out: Array) -> Dictionary:
 	if def.is_empty():
 		return {"ok": false, "msg": "unknown debris"}
 	if tool_level(s) < int(def["tool_min"]):
-		return {"ok": false, "msg": "needs a mining laser"}
-	var cost: float = float(def["eva_o2"])
-	if SS.get_res(s, "o2") < cost + 5.0:
-		return {"ok": false, "msg": "not enough O2 for the trip"}
-	SS.add_res(s, "o2", -cost)
+		return {"ok": false, "msg": "needs a better cutter"}
 	var mult: float = yield_mult(s)
 	var got: Dictionary = {}
 	for k in def["yields"]:

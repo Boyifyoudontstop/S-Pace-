@@ -1,0 +1,33 @@
+{
+ "suit": {
+  "o2": 100, "prop": 100, "integrity": 100,
+  "o2_drain": 0.5, "leak_mult": 1.6, "thrust_o2_mult": 1.2,
+  "prop_drain": 0.9, "boost_mult": 2.4, "brake_drain": 0.25,
+  "accel": 9.0, "max_speed": 13.0, "damp": 0.12, "idle_damp": 0.35, "brake_damp": 2.4,
+  "reserve_thrust": 0.2,
+  "cargo": 8, "cutter_range": 24.0, "cutter_speed": 1.0,
+  "scan_range": 50.0, "scan_time": 3.0,
+  "canister_o2": 45, "canister_prop": 50, "canister_carry": 2,
+  "refill_o2_cost": 0.5, "refill_power_cost": 0.08,
+  "hypoxia_secs": 6.0, "dock_range": 26.0, "leash": 1600.0
+ },
+ "upgrades": {
+  "suit_tank": {"o2": 50},
+  "suit_tank_2": {"o2": 100},
+  "thruster_pack": {"accel": 0.3, "max_speed": 0.25, "prop": 40},
+  "thruster_pack_2": {"accel": 0.35, "max_speed": 0.25, "prop": 60},
+  "cargo_pouch": {"cargo": 6},
+  "mining_laser": {"cutter": 0.4},
+  "plasma_cutter": {"cutter": 0.8, "range": 8.0}
+ },
+ "zones": [
+  {"id": "shallows", "name": "THE SHALLOWS", "max": 320, "o2_mult": 1.0, "dust": 0.0,
+   "weights": {"ice_chunk": 0.5, "iron_rock": 0.3, "silicate_dust": 0.1, "wreck_hull": 0.1}},
+  {"id": "midring", "name": "THE MID RING", "max": 650, "o2_mult": 1.15, "dust": 0.25,
+   "weights": {"ice_chunk": 0.2, "iron_rock": 0.2, "carbon_rock": 0.22, "silicate_dust": 0.1, "wreck_hull": 0.14, "wreck_electronics": 0.1, "comet_core": 0.04}},
+  {"id": "deep", "name": "THE DEEP", "max": 1.0e9, "o2_mult": 1.45, "dust": 1.0,
+   "weights": {"carbon_rock": 0.18, "iron_rock": 0.1, "comet_core": 0.2, "wreck_electronics": 0.27, "deep_vault": 0.15, "ice_chunk": 0.1}}
+ ],
+ "storm": {"rate": 1.1, "dmg_min": 3.0, "dmg_max": 9.0, "radius_min": 0.3, "radius_max": 1.1},
+ "deep_dust_rate": 0.18
+}

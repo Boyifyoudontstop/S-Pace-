@@ -94,3 +94,23 @@ dashboard/banner/typewriter/ticker, hab_panels.gd modal UIs, hab_ui.gd styling),
 - EVA: beam widens with range (len*0.06 up to 4.5x); wheel/drum use faint emission so the shadow side reads; exterior solar paddles use the cell texture.
 - Best shots: harness/runs/review-2/shots/11_cupola_saturnia.png, 12_cupola_rings.png, 13_cupola_sunrise.png, 14_cupola_overhead.png; EVA via tests/eva_capture.tscn (e03_mining, e04_station).
 - Still open: airlock lockers are plain slabs; some portholes show flat teal (exterior geometry) from certain angles; tests/hab_capture 06-10 framings are mediocre.
+
+## Visual pass: clipping + brightness (claude/space-visuals)
+- Clipping: room shell floor/ceiling boxes overlapped the ring corridor slabs and the spoke floor/ceiling overlapped the ring and spire slabs (coplanar tops/bottoms, different UVs, so checker/panels z-fought at door thresholds and where the spoke meets ring and spire). Shell and spoke floor tops now sit 5 mm below the ring floor, ceilings 5 mm above; room and spoke walls start 2 cm below floor level so no sliver shows; room/spoke chrome rails moved onto the wall plane.
+- Brightness (hab_theme/hab_space/habitat): tonemap Filmic exposure 0.95 (AgX tried, pinks the emissive strips), glow threshold 0.9 -> 1.4 and intensity 0.7 -> 0.45, ambient 0.35 -> 0.2 (interior ambient 0.05+0.15*power), reflection probe 0.9 -> 0.45, SSAO intensity 2.2, saturation 1.0. Albedos: cream panels (0.93,0.88,0.74) -> (0.70,0.67,0.60), teal darker, chrome 0.66 metallic 0.9 rough 0.4, steel/white/cherry toned down. Cove/strip emission 2.2 -> 1.1, hydro grow lights 2.6 -> 0.8 (less hot magenta).
+- Textures: floor is a 256 px grout/tile texture with normal map, tone drift, grime, specular 0.35, rough 0.42; panels lost the vertical streak (read as wood grain); all hab materials use anisotropic filtering. Spire body (seen through portholes) uses the riveted dark panel material instead of flat teal. Airlock suit lockers rebuilt as recessed alcoves with posts/shelf/trim and a proper suit (backpack, helmet, gold visor, arms, boots).
+- Captures: tests/hab_capture.gd gained shots 21-26 (thresholds, floor close-up, ring ceiling, spoke, cupola floor). Before: harness/runs/before/shots, after: harness/runs/after/shots.
+
+## Survival loop: Subnautica in space (branch claude/space-survival)
+Design in `docs/survival-loop.md`. EVA is now a suited player with a thruster pack (no more mining pod): first-person 6DOF zero-g,
+inertia + gentle auto-damping, boost on propellant, reserve cold gas at zero, V third person. Numbers in `data/eva.json`.
+- Meters: suit O2 / propellant / integrity; station O2+power pay for the suit refill (`suit_refill` sim action); return-margin HUD, beacon
+  marker with edge arrow that degrades in the deep; hypoxia timer then blackout -> wake in the airlock, cargo + carried canisters lost.
+- Ring: zones (shallows / mid / deep) with rarer wrecks and rewards outward, 12 O2 caches, sealed vaults (plasma cutter), derelict
+  satellite, constant fast dust in the deep. Storms (existing sim event) now hit EVA with a HUD countdown and incoming pebbles.
+- Scanner: wrecks carry blueprint fragments (recipes with `"bp"` in data/recipes.json); sim actions `scan` (once per wreck, synced via Sim).
+- Crafting: o2/prop canisters, cargo pouch, suit tanks, thruster packs, plasma cutter. Upgrades are stores items read by `Eva.calc_stats`.
+- Files: scripts/eva/{eva,suit_builder,debris_field}.gd, scripts/sim/{sim_core,crafting,mining,station_state,sim_data}.gd, scripts/ui/hab_panels.gd
+  (airlock panel), data/{eva,recipes,debris,story}.json, tests/{survival_test,eva_test,eva_integration_test,eva_capture}.gd, harness/survival_test.sh.
+- Tests: sim_test, net_test, eva_test, eva_integration_test, survival_test (41 checks) all pass; screenshots in harness/runs/survival-*/shots/e0*.png.
+- Open: EVA audio, gamepad untested on hardware, client-side suit refill is not booked by the host, tether mesh, more deep set pieces.

@@ -20,8 +20,8 @@ static func new_game(difficulty: float = 1.0, seed_: int = 1, crew_ids: Array = 
 		"shield": {"on": false, "charge": 0.0, "max": 0.0, "cooldown": 0.0},
 		"crew": {}, "jobs": [], "events": [], "fx": {},
 		"director": {"cooldown": 0.0, "uid": 0},
-		"known_recipes": [], "journal": [], "flags": {}, "fired": [],
-		"stats": {"mined_total": 0, "crafted_total": 0, "discoveries": 0, "salvaged_wrecks": 0, "events_resolved": {}},
+		"known_recipes": [], "fragments": {}, "scanned": [], "journal": [], "flags": {}, "fired": [],
+		"stats": {"mined_total": 0, "crafted_total": 0, "discoveries": 0, "salvaged_wrecks": 0, "blackouts": 0, "scans": 0, "evas": 0, "events_resolved": {}},
 		"log": [],
 	}
 	for id in crew_ids:

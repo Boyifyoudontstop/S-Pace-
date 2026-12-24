@@ -1,0 +1,23 @@
+{
+ "triton": {"id": "triton", "name": "Neptune, off Triton", "sun": 0.02, "next": "miranda",
+  "short": "Neptune", "line": "The far edge. The Sun is only the brightest star.", "advice": "Keep the warmth in. Nothing out here will give you any back.",
+  "propellant": 46, "days": 96, "secs": 180, "learn": 3, "radiation": 0.0},
+ "miranda": {"id": "miranda", "name": "Uranus, Miranda's cliffs", "sun": 0.05, "next": "saturn",
+  "short": "Uranus", "line": "A moon that broke once, and was put back in a hurry.", "advice": "Still bitterly cold. Good ice, though, and a great deal of it.",
+  "propellant": 52, "days": 88, "secs": 180, "learn": 3, "radiation": 0.0},
+ "saturn": {"id": "saturn", "name": "Saturn, inside the ring", "sun": 0.12, "next": "jupiter",
+  "short": "Saturn", "line": "A river of ice, going round for ever.", "advice": "There is just enough Sun to cast a shadow. Mind who is casting it.",
+  "propellant": 58, "days": 74, "secs": 180, "learn": 4, "radiation": 0.0},
+ "jupiter": {"id": "jupiter", "name": "Jupiter, between Io and Europa", "sun": 0.3, "next": "ceres",
+  "short": "Jupiter", "line": "The loudest place in the solar system, if you have a radio.", "advice": "The air here is not the trouble. The invisible part is. Keep water aboard: it makes a good wall.",
+  "propellant": 66, "days": 61, "secs": 180, "learn": 4, "radiation": 0.03},
+ "ceres": {"id": "ceres", "name": "The Belt, Ceres", "sun": 0.55, "next": "mars",
+  "short": "Ceres", "line": "Somebody worked here. They left the lights on.", "advice": "The cells have woken up. So has the thermometer. You may want the radiator after all.",
+  "propellant": 54, "days": 47, "secs": 170, "learn": 4, "radiation": 0.008},
+ "mars": {"id": "mars", "name": "Mars, Phobos", "sun": 0.8, "next": "earth",
+  "short": "Mars", "line": "Red light on the instruments, and a voice on the radio.", "advice": "We are hot now. I never thought I would complain of it.",
+  "propellant": 50, "days": 38, "secs": 170, "learn": 4, "radiation": 0.016},
+ "earth": {"id": "earth", "name": "Earth", "sun": 1.0, "next": "",
+  "short": "Earth", "line": "There it is.", "advice": "I have nothing to report. Look out of the window.",
+  "propellant": 0, "days": 0, "secs": 0, "learn": 0, "radiation": 0.0}
+}

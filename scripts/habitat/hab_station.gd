@@ -66,7 +66,7 @@ func build() -> void:
 	_probe.position = Vector3(0, 3, 0)
 	_probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	_probe.interior = true
-	_probe.intensity = 0.9
+	_probe.intensity = 0.45
 	_probe.max_distance = 80.0
 	add_child(_probe)
 
@@ -88,8 +88,8 @@ func _ring() -> void:
 	HB.arc_slab(self, R0, R1, -0.3, 0.0, 0, TAU, HT.m("floor"), 3.0)
 	HB.arc_slab(self, R0, R1, H, H + 0.3, 0, TAU, HT.m("cream"), 6.0)
 	# cove light strip and ribs
-	var sm := HT.glow(Color(1.0, 0.86, 0.6), 2.2)
-	strips.append({"m": sm, "e": 2.2})
+	var sm := HT.glow(Color(1.0, 0.9, 0.7), 1.1)
+	strips.append({"m": sm, "e": 1.1})
 	var cove := HB.arc_slab(self, 14.5, 15.5, H - 0.05, H, 0, TAU, sm, 4.0, false)
 	cove.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for i in 32:
@@ -174,14 +174,14 @@ func _spoke_and_spire() -> void:
 	var z1 := R0 + 0.3
 	var len := z1 - z0
 	var zc := (z0 + z1) * 0.5
-	HB.box(h, Vector3(0, -0.15, zc), Vector3(3.4, 0.3, len), HT.m("floor"))
-	HB.box(h, Vector3(0, H + 0.15, zc), Vector3(3.8, 0.3, len), HT.m("cream_s"))
+	HB.box(h, Vector3(0, -0.1525, zc), Vector3(3.4, 0.295, len), HT.m("floor"))
+	HB.box(h, Vector3(0, H + 0.1525, zc), Vector3(3.8, 0.295, len), HT.m("cream_s"))
 	for sx in [-1.7, 1.7]:
-		HB.box(h, Vector3(sx * 1.0 + sx * 0.0 + (0.15 if sx > 0 else -0.15), 0.5, zc), Vector3(0.3, 1.0, len), HT.m("teal"))
+		HB.box(h, Vector3(sx * 1.0 + sx * 0.0 + (0.15 if sx > 0 else -0.15), 0.49, zc), Vector3(0.3, 1.02, len), HT.m("teal"))
 		HB.box(h, Vector3(sx + (0.15 if sx > 0 else -0.15), 2.15, zc), Vector3(0.3, 2.3, len), HT.m("cream"))
 		HB.box(h, Vector3(sx * 0.97, 1.02, zc), Vector3(0.06, 0.06, len), HT.m("chrome"), 0.0, false)
-	var sm := HT.glow(Color(1.0, 0.86, 0.6), 2.2)
-	strips.append({"m": sm, "e": 2.2})
+	var sm := HT.glow(Color(1.0, 0.9, 0.7), 1.1)
+	strips.append({"m": sm, "e": 1.1})
 	HB.box(h, Vector3(0, H - 0.02, zc), Vector3(0.5, 0.04, len - 0.5), sm, 0.0, false)
 	for i in 3:
 		var l := HB.omni(h, Vector3(0, 2.9, z0 + 1.5 + i * 3.0), Color(1.0, 0.88, 0.7), 0.9, 7.0)
@@ -193,8 +193,8 @@ func _spoke_and_spire() -> void:
 	HB.arc_slab(self, 4.2, 4.5, 1.0, H, a + gap, a + TAU - gap, HT.m("cream"))
 	HB.arc_slab(self, 0.0, 4.5, -0.3, 0.0, 0, TAU, HT.m("floor"), 6.0)
 	HB.arc_slab(self, 0.0, 4.5, H, H + 0.3, 0, TAU, HT.m("cream_s"), 6.0)
-	var csm := HT.glow(Color(1.0, 0.86, 0.6), 2.2)
-	strips.append({"m": csm, "e": 2.2})
+	var csm := HT.glow(Color(1.0, 0.9, 0.7), 1.1)
+	strips.append({"m": csm, "e": 1.1})
 	HB.arc_slab(self, 2.4, 3.0, H - 0.04, H, 0, TAU, csm, 6.0, false)
 	var cl := HB.omni(self, Vector3(0, 2.8, 0), Color(1.0, 0.88, 0.7), 1.4, 8.0)
 	lights.append({"n": cl, "e": 1.4})
@@ -211,7 +211,7 @@ func _spoke_and_spire() -> void:
 	HB.label(door, "CUPOLA LIFT", Vector3(0, 2.7, 1.42), 0.12, HT.CREAM, Vector3.ZERO, true)
 	add_interactable("lift", P(1.9, a, 1.2), "Lift to the observation cupola", -1)
 	# spire body (seen from the cupola)
-	HB.cyl(self, Vector3(0, 1.0, 0), 5.3, 7.5, HT.m("teal_s"), Vector3.ZERO, 4.8)
+	HB.cyl(self, Vector3(0, 1.0, 0), 5.3, 7.5, HT.m("dark"), Vector3.ZERO, 4.8)
 	for i in 6:
 		var fa := TAU * i / 6.0 + 0.2
 		var fin := HB.box(self, P(5.8, fa, 1.4), Vector3(1.6, 4.0, 0.12), HT.m("cream_s"), -fa)
@@ -346,6 +346,8 @@ func _solar_mat() -> StandardMaterial3D:
 
 # ------------------------------------------------------------------ room shell
 func _wall(h: Node3D, x0: float, x1: float, z0: float, z1: float, y0: float, y1: float) -> void:
+	if y0 <= 0.0:
+		y0 = -0.02   # tuck under the floor lip so no sliver shows
 	var cx := (x0 + x1) * 0.5
 	var cz := (z0 + z1) * 0.5
 	var sx := x1 - x0
@@ -357,8 +359,8 @@ func _wall(h: Node3D, x0: float, x1: float, z0: float, z1: float, y0: float, y1:
 		HB.box(h, Vector3(cx, (y0 + y1) * 0.5, cz), Vector3(sx, y1 - y0, sz), HT.m("cream") if y0 >= 1.0 else HT.m("teal"))
 
 func _room_shell(k: int, h: Node3D) -> void:
-	HB.box(h, Vector3(0, -0.15, 4.0), Vector3(9.0, 0.3, 8.6), HT.m("floor"))
-	var cs := HB.box(h, Vector3(0, H + 0.15, 4.0), Vector3(9.6, 0.3, 8.8), HT.m("cream_s"))
+	HB.box(h, Vector3(0, -0.1525, 4.0), Vector3(9.0, 0.295, 8.6), HT.m("floor"))
+	var cs := HB.box(h, Vector3(0, H + 0.1525, 4.0), Vector3(9.6, 0.295, 8.8), HT.m("cream_s"))
 	# front wall (door gap), side walls, back wall with two portholes
 	_wall(h, -4.5, -1.7, 0.0, 0.3, 0.0, H)
 	_wall(h, 1.7, 4.5, 0.0, 0.3, 0.0, H)
@@ -372,9 +374,9 @@ func _room_shell(k: int, h: Node3D) -> void:
 	HB.porthole(h, Vector3(-2.2, 1.9, 8.0), Vector3(0, 0, -1), 0.5)
 	HB.porthole(h, Vector3(2.2, 1.9, 8.0), Vector3(0, 0, -1), 0.5)
 	for sx in [-4.45, 4.45]:
-		HB.box(h, Vector3(sx * 0.99, 1.02, 4.0), Vector3(0.06, 0.06, 8.0), HT.m("chrome"), 0.0, false)
-	var sm := HT.glow(Color(1.0, 0.88, 0.66), 2.2)
-	strips.append({"m": sm, "e": 2.2})
+		HB.box(h, Vector3(sx * 1.0, 1.02, 4.0), Vector3(0.06, 0.06, 8.0), HT.m("chrome"), 0.0, false)
+	var sm := HT.glow(Color(1.0, 0.9, 0.7), 1.1)
+	strips.append({"m": sm, "e": 1.1})
 	for sx in [-1.8, 1.8]:
 		HB.box(h, Vector3(sx, H - 0.03, 4.0), Vector3(0.3, 0.05, 6.4), sm, 0.0, false)
 	var l := HB.omni(h, Vector3(0, 2.9, 3.5), Color(1.0, 0.9, 0.75), 1.5, 9.5, true)

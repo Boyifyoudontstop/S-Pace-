@@ -103,3 +103,17 @@ func _run() -> void:
 	await _wait(40)
 	hab.player.shake = 0.8
 	await _shot("20_alarm_breach", -1, Vector3(14.9, 0, 6.0), 0.0, 0.0)
+	# visual-pass extras: thresholds, spoke, lift chamber, floors (z-fight / clipping hunt)
+	sim.core.s["events"] = []
+	hab.hud.alarm = false
+	await _wait(60)
+	await _shot("21_threshold_down", 1, Vector3(0.0, 0, 0.9), PI, 0.0)
+	hab.player.pitch = -1.1
+	await _wait(10)
+	get_viewport().get_texture().get_image().save_png("%s/21b_threshold_floor.png" % out)
+	await _shot("22_ring_ceiling", -1, Vector3(15.0, 0, 2.0), -PI / 2.0, 0.9)
+	var sa: float = 0.3926991
+	await _shot("23_chamber_to_spoke", -1, Vector3(cos(sa) * 2.4, 0, sin(sa) * 2.4), atan2(-cos(sa), -sin(sa)), 0.05)
+	await _shot("24_spoke_inward", -1, Vector3(cos(sa) * 9.0, 0, sin(sa) * 9.0), atan2(cos(sa), sin(sa)), 0.1)
+	await _shot("25_spoke_outward", -1, Vector3(cos(sa) * 8.0, 0, sin(sa) * 8.0), atan2(-cos(sa), -sin(sa)), 0.0)
+	await _shot("26_cupola_floor", 0, Vector3(0, 5.0, 2.0), 0.0, -0.9, true, true)

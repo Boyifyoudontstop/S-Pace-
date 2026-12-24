@@ -63,6 +63,12 @@ func do_action(action: String, args: Dictionary = {}, who: String = "1") -> Dict
 		"harvest":
 			var y: Dictionary = HY.harvest(s, int(args.get("plot", -1)))
 			return {"ok": not y.is_empty(), "yields": y}
+		"scan": return scan(int(args.get("wreck", -1)), str(args.get("bp", "")))
+		"suit_refill": return suit_refill(float(args.get("o2", 0.0)), float(args.get("prop", 0.0)))
+		"suit_take": return suit_take(str(args.get("item", "")), int(args.get("n", 1)))
+		"suit_give": return suit_give(args.get("items", {}))
+		"blackout": return blackout(who)
+		"eva_flag": return eva_flag(str(args.get("flag", "")))
 		"choose": return SM.choose(s, str(args.get("option", "")), out)
 		_: return ED.counter(s, action, who, out)
 
@@ -124,3 +130,59 @@ func hud_summary() -> Dictionary:
 		"power": SS.get_res(s, "power"), "power_cap": SS.cap(s, "power"), "power_net": float(s["power_gen"]) - float(s["power_use"]),
 		"food": SS.get_res(s, "food"), "water": SS.get_res(s, "water"), "hull": s["hull"], "temp": s["temp"],
 		"shield": s["shield"]["charge"], "shield_max": s["shield"]["max"], "act": s["act"], "failed": s["failed"]}
+
+# ---------------------------------------------------------------- EVA / suit (data/eva.json)
+
+## Scanner: reveals one blueprint fragment from a wreck (each wreck index only once, shared by all crew).
+func scan(wreck: int, bp: String) -> Dictionary:
+	if wreck < 0 or CR.recipe(bp).is_empty():
+		return {"ok": false, "msg": "nothing to learn"}
+	if s["scanned"].has(wreck):
+		return {"ok": false, "msg": "already scanned"}
+	s["scanned"].append(wreck)
+	s["stats"]["scans"] = int(s["stats"].get("scans", 0)) + 1
+	var r: Dictionary = CR.add_fragment(s, bp, out)
+	if r.get("learned", false):
+		out.append({"type": "discovered", "recipe": bp, "msg": "Blueprint recovered: " + str(CR.recipe(bp)["name"])})
+		SS.add_log(s, "LOG", "Scanner reassembled a blueprint: %s." % CR.recipe(bp)["name"], out)
+	return {"ok": true, "bp": bp, "learned": r.get("learned", false), "have": r.get("have", 0), "need": r.get("need", 0), "known": r.get("known", false)}
+
+## The airlock tops up the suit: costs station O2 (0.5 per suit unit) and a little power (compressors).
+func suit_refill(o2_units: float, prop_units: float) -> Dictionary:
+	var eva: Dictionary = SD.eva().get("suit", {})
+	var o2_cost: float = float(eva.get("refill_o2_cost", 0.5))
+	var p_cost: float = float(eva.get("refill_power_cost", 0.08))
+	var give_o2: float = clampf(o2_units, 0.0, maxf(0.0, (SS.get_res(s, "o2") - 5.0) / maxf(o2_cost, 0.001)))
+	SS.add_res(s, "o2", -give_o2 * o2_cost)
+	var give_p: float = clampf(prop_units, 0.0, SS.get_res(s, "power") / maxf(p_cost, 0.001))
+	SS.add_res(s, "power", -give_p * p_cost)
+	return {"ok": true, "o2": give_o2, "prop": give_p, "short": give_o2 + 0.01 < o2_units or give_p + 0.01 < prop_units}
+
+func suit_take(item: String, n: int) -> Dictionary:
+	var have: int = int(SS.get_res(s, item))
+	var k: int = clampi(n, 0, have)
+	if k > 0:
+		SS.spend(s, {item: float(k)})
+	return {"ok": true, "item": item, "n": k}
+
+func suit_give(items: Dictionary) -> Dictionary:
+	for k in items:
+		if str(k) in ["o2_canister", "prop_canister"]:
+			SS.add_res(s, str(k), float(items[k]))
+	return {"ok": true}
+
+## The suit gave out: crew is hauled back to the airlock. Costs a little health and the crew's carried cargo (client side).
+func blackout(who: String) -> Dictionary:
+	s["stats"]["blackouts"] = int(s["stats"].get("blackouts", 0)) + 1
+	if s["crew"].has(who):
+		s["crew"][who]["health"] = maxf(10.0, float(s["crew"][who]["health"]) - 15.0)
+	SS.add_log(s, "STATION", "Suit telemetry lost. Recovery drone towed you back to the airlock. Cargo not recovered. Please breathe.", out)
+	return {"ok": true}
+
+func eva_flag(flag: String) -> Dictionary:
+	if flag.begins_with("eva_"):
+		s["flags"][flag] = true
+		if flag == "eva_out":
+			s["stats"]["evas"] = int(s["stats"].get("evas", 0)) + 1
+		return {"ok": true}
+	return {"ok": false}

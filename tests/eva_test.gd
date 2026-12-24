@@ -52,7 +52,7 @@ func _process(_d: float) -> bool:
 			var p: Vector3 = tgt["node"].global_position
 			eva.face(p)
 			var d := s.global_position.distance_to(p)
-			eva.cmd = {"fwd": 1.0 if d > 60.0 else 0.0, "brake": d <= 60.0, "mine": d <= 80.0}
+			eva.cmd = {"fwd": 1.0 if d > 16.0 else 0.0, "brake": d <= 16.0, "mine": d <= 20.0}
 			if not tgt["alive"]:
 				_check(eva.cargo.size() > 0, "mined chunk went into cargo (%d units)" % eva.cargo.size())
 				eva.cmd = {"brake": true}
@@ -61,8 +61,8 @@ func _process(_d: float) -> bool:
 			var al: Vector3 = eva.airlock_global()
 			eva.face(al)
 			var d := s.global_position.distance_to(al)
-			eva.cmd = {"fwd": 1.0 if d > 70.0 else 0.0, "brake": d <= 70.0}
-			if d < 80.0 and s.velocity.length() < 15.0:
+			eva.cmd = {"fwd": 1.0 if d > 16.0 else 0.0, "brake": d <= 16.0}
+			if d < 24.0 and s.velocity.length() < 6.0:
 				var n: int = eva.cargo.size()
 				var sum: Dictionary = eva.end_eva()
 				_check(not eva.active, "docked, EVA ended")

@@ -432,10 +432,33 @@ func _radio() -> void:
 		r.add_child(UI.button("COURSE SIGNAL: follow the light beyond Saturnia", func(): act("choose", {"option": "signal"}), HT.CHERRY, false, 17))
 
 func _airlock() -> void:
+	var s := _s()
 	_title.text = "AIRLOCK 1"
 	_body.add_child(_stores_line())
 	var c := _card()
-	c.add_child(UI.label("EVA SUIT LOCKER: mine the ring, dock with G to deposit", 18, HT.AMBER))
+	c.add_child(UI.label("EVA SUIT LOCKER", 18, HT.AMBER))
+	var su: Dictionary = SD.eva().get("suit", {})
+	var o2: float = float(su.get("o2", 100))
+	var pr: float = float(su.get("prop", 100))
+	var cargo: int = int(su.get("cargo", 8))
+	var up: Dictionary = SD.eva().get("upgrades", {})
+	var have: Array = []
+	for item in up:
+		if float(s["res"].get(item, 0.0)) >= 1.0:
+			o2 += float(up[item].get("o2", 0.0))
+			pr += float(up[item].get("prop", 0.0))
+			cargo += int(up[item].get("cargo", 0))
+			have.append(UI.nice(item))
+	var cost_o2: float = o2 * float(su.get("refill_o2_cost", 0.5))
+	var info := UI.rich("Suit tank [color=#7fd8d0]%d O2[/color] (costs [color=#ff9a6a]%d station O2[/color] to fill)   propellant [color=#ffcc66]%d[/color]   cargo [color=#e8e0c0]%d[/color]\nCanisters in stores: O2 x%d, propellant x%d (up to 2 of each go with you)\nUpgrades fitted: %s" % [
+		int(o2), int(cost_o2), int(pr), cargo, int(s["res"].get("o2_canister", 0.0)), int(s["res"].get("prop_canister", 0.0)),
+		", ".join(have) if not have.is_empty() else "none yet (fabricator, blueprints from wrecks)"], 15)
+	info.custom_minimum_size = Vector2(860, 0)
+	c.add_child(info)
+	var tip := UI.label("Out there: WASD thrust, Space/Ctrl up/down, Q/E roll, Shift boost, X brake, LMB cut, RMB scan wrecks, R/T canisters, G dock. If the air runs out you wake here and lose your cargo.", 14, Color(HT.CREAM, 0.8))
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tip.custom_minimum_size = Vector2(860, 0)
+	c.add_child(tip)
 	c.add_child(UI.button("SUIT UP AND CYCLE THE LOCK", func(): eva_requested.emit(), HT.TEAL, false))
 
 func _log() -> void:

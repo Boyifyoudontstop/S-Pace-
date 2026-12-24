@@ -18,10 +18,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 
 Net="*res://scripts/net.gd"
 Sim="*res://scripts/sim/sim.gd"
-
-[steam]
-
-multiplayer_peer/max_channels=4
+Voyage="*res://scripts/voyage/voyage.gd"
 
 [display]
 

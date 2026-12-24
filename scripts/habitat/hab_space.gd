@@ -38,25 +38,25 @@ func build() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.45, 0.5, 0.62)
-	env.ambient_light_energy = 0.35
+	env.ambient_light_energy = 0.2
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.0
+	env.tonemap_exposure = 0.95
 	env.tonemap_white = 6.0
 	env.glow_enabled = true
-	env.glow_intensity = 0.7
+	env.glow_intensity = 0.45
 	env.glow_strength = 1.0
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	env.glow_hdr_threshold = 0.9
+	env.glow_hdr_threshold = 1.4
 	env.set_glow_level(1, 1.0)
 	env.set_glow_level(2, 1.0)
 	env.set_glow_level(3, 1.0)
 	env.set_glow_level(5, 1.0)
 	env.ssao_enabled = true
 	env.ssao_radius = 1.2
-	env.ssao_intensity = 1.6
+	env.ssao_intensity = 2.2
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.1
+	env.adjustment_saturation = 1.0
 	env.adjustment_contrast = 1.05
 
 	sun = DirectionalLight3D.new()

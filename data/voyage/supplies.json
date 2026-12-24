@@ -1,0 +1,22 @@
+{
+ "life": {"air": "breathable air", "water": "water", "food": "food", "heat": "stored warmth", "charge": "battery charge", "propellant": "propellant"},
+ "materials": {"ice": "ice", "iron": "iron", "carbon": "carbon", "silicate": "glass sand", "copper": "copper", "sulphur": "sulphur", "ammonia": "ammonia", "tholin": "tholin tar", "crystal": "ring crystal", "scrap": "scrap", "cloth": "suit cloth", "tube": "vacuum tube", "isotope": "warm isotope"},
+ "start": {"air": 40, "water": 12, "food": 6, "heat": 25, "charge": 30, "propellant": 60, "scrap": 4, "cloth": 1},
+ "cap": {"air": 100, "water": 60, "food": 40, "heat": 120, "charge": 100, "propellant": 200},
+ "mass": {"air": 0.1, "water": 1.0, "food": 0.8, "heat": 0.0, "charge": 0.0, "propellant": 0.1, "ice": 1.5, "iron": 3.0, "carbon": 1.0, "silicate": 2.0, "copper": 3.0, "sulphur": 1.5, "ammonia": 1.0, "tholin": 1.0, "crystal": 1.0, "scrap": 2.0, "cloth": 0.4, "tube": 0.2, "isotope": 2.5},
+ "valves": {
+  "melt": {"name": "Melt ice", "in": {"ice": 1, "heat": 1.5}, "out": {"water": 2}, "note": "Warmth goes in, water comes out."},
+  "split": {"name": "Split water", "in": {"water": 1, "charge": 2.5}, "out": {"air": 5, "propellant": 1}, "note": "Half to breathe, a little to burn."},
+  "brew": {"name": "Feed the yeast", "in": {"carbon": 1, "ammonia": 1, "water": 1, "charge": 1}, "out": {"food": 2}, "note": "It is a cake if you are firm about it."},
+  "burn_tar": {"name": "Burn tar", "in": {"tholin": 1, "air": 2}, "out": {"heat": 14}, "note": "Smells of old raincoats. Very warm."},
+  "burn_carbon": {"name": "Burn carbon", "in": {"carbon": 1, "air": 3}, "out": {"heat": 12}, "note": "The stove wants air as well."},
+  "crack": {"name": "Crack ammonia", "in": {"ammonia": 1, "charge": 1.5}, "out": {"propellant": 6}, "note": "Hold your nose."},
+  "steam": {"name": "Boil heat away", "in": {"water": 1, "heat": 15}, "out": {}, "note": "Out it goes, and the water with it."}
+ },
+ "observations": {
+  "passage_voice": "A recorded voice still reads the weather for a town with no weather.",
+  "passage_rider": "Small round things ride on warm metal and fold flat when the Sun comes round.",
+  "passage_stars": "You can steer by three bright stars and a steady thumb.",
+  "passage_flare": "Water stops the invisible part of a flare better than iron does."
+ }
+}

@@ -5,5 +5,7 @@
  "silicate_dust": {"name":"Silicate Cloud","desc":"Glittering dust; glass in the making.","time":8,"eva_o2":1.5,"tool_min":0,"yields":{"silicate":[3,6]},"rare":{}},
  "wreck_hull": {"name":"Wrecked Hull Plate","desc":"Somebody's ship. Good scrap.","time":18,"eva_o2":3.0,"tool_min":0,"yields":{"scrap":[4,9],"metal":[1,3]},"rare":{"salvage":0.5}},
  "wreck_electronics": {"name":"Wrecked Control Bay","desc":"Tubes, relays, and a lost log.","time":22,"eva_o2":3.5,"tool_min":1,"yields":{"salvage":[2,4],"scrap":[1,3]},"rare":{"exotic_crystal":0.12,"circuits":0.3}},
+ "deep_vault": {"name":"Sealed Vault","desc":"A derelict strongbox, still humming. Needs a plasma cutter.","time":30,"eva_o2":0,"tool_min":2,"yields":{"salvage":[3,6],"circuits":[1,3],"exotic_crystal":[1,2]},"rare":{"fuel_cell":0.5}},
+ "o2_cache": {"name":"Oxygen Canister Cache","desc":"Somebody left air floating here.","time":1.5,"eva_o2":0,"tool_min":0,"o2":40,"yields":{},"rare":{}},
  "comet_core": {"name":"Comet Fragment","desc":"Dirty ice from the dawn of the system.","time":20,"eva_o2":3.0,"tool_min":1,"yields":{"ice":[6,12],"carbon":[1,3]},"rare":{"exotic_crystal":0.25}}
 }

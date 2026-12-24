@@ -178,7 +178,7 @@ func _process(delta: float) -> void:
 	station.alarm_on = hud.alarm
 	station.set_power_level(lvl, _t)
 	var env: Environment = space.env
-	env.ambient_light_energy = 0.12 + 0.28 * lvl
+	env.ambient_light_energy = 0.05 + 0.15 * lvl
 	audio.hum = clampf(0.3 + lvl, 0.0, 1.0)
 	audio.alarm = hud.alarm
 	if _storm_active:

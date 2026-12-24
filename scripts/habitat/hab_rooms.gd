@@ -157,13 +157,13 @@ static func _hydro(S: Node3D, h: Node3D) -> void:
 	S.add_interactable("hydro", S.rpos(2, Vector3(0, 1.2, 3.2)), "Hydroponics console", 2)
 	for x in [-3.0, 3.0]:
 		B(h, x, 2.7, 3.8, 1.2, 0.14, 6.4, HT.m("steel"))
-		var gm := HT.glow(Color(0.95, 0.4, 0.95), 2.6)
-		S.strips.append({"m": gm, "e": 2.6})
+		var gm := HT.glow(Color(0.7, 0.3, 0.85), 0.8)
+		S.strips.append({"m": gm, "e": 0.8})
 		B(h, x, 2.6, 3.8, 0.9, 0.04, 6.2, gm).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var gl := HB.omni(h, Vector3(x * 0.6, 2.3, 3.8), Color(0.9, 0.45, 1.0), 1.4, 6.5)
-		S.lights.append({"n": gl, "e": 1.4})
-	var gm2 := HT.glow(Color(0.95, 0.4, 0.95), 2.6)
-	S.strips.append({"m": gm2, "e": 2.6})
+		var gl := HB.omni(h, Vector3(x * 0.6, 2.3, 3.8), Color(0.8, 0.4, 0.95), 0.9, 6.5)
+		S.lights.append({"n": gl, "e": 0.9})
+	var gm2 := HT.glow(Color(0.7, 0.3, 0.85), 0.8)
+	S.strips.append({"m": gm2, "e": 0.8})
 	B(h, 0, 2.7, 7.0, 5.0, 0.14, 1.2, HT.m("steel"))
 	B(h, 0, 2.6, 7.0, 4.8, 0.04, 0.9, gm2).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	S.dial(_node(h, Vector3(0, 2.3, 7.95), PI), Vector3.ZERO, 0.28, "water", "WATER", true)
@@ -257,12 +257,28 @@ static func _airlock(S: Node3D, h: Node3D) -> void:
 	for side in [-1, 1]:
 		for i in 3:
 			var z := 1.5 + i * 1.8
-			var x: float = 4.15 * side
-			B(h, x, 1.2, z, 0.6, 2.4, 1.3, HT.m("steel"))
-			var sx: float = 3.7 * side
-			B(h, sx, 1.1, z, 0.28, 0.8, 0.5, HT.m("white"))
-			HB.sph(h, Vector3(sx, 1.78, z), 0.24, HT.m("chrome"))
-			B(h, sx, 0.4, z, 0.2, 0.7, 0.4, HT.m("white"))
+			var sd: float = float(side)
+			# recessed suit alcove: dark back panel, steel posts, shelf and plinth, chrome trim
+			B(h, 4.46 * sd, 1.2, z, 0.04, 2.4, 1.3, HT.m("dark"))
+			for pz in [-0.62, 0.62]:
+				B(h, 4.17 * sd, 1.2, z + pz, 0.54, 2.4, 0.1, HT.m("steel"))
+			B(h, 4.17 * sd, 2.35, z, 0.54, 0.1, 1.34, HT.m("steel"))
+			B(h, 4.17 * sd, 0.1, z, 0.54, 0.2, 1.34, HT.m("steel"))
+			B(h, 3.9 * sd, 2.31, z, 0.04, 0.06, 1.2, HT.m("chrome"))
+			var sx: float = 4.1 * sd
+			B(h, sx + sd * 0.17, 1.5, z, 0.22, 0.62, 0.46, HT.m("steel"))
+			HB.cyl(h, Vector3(sx, 1.52, z), 0.2, 0.72, HT.m("white"))
+			HB.cyl(h, Vector3(sx, 1.15, z), 0.205, 0.07, HT.m("cherry"))
+			B(h, sx - sd * 0.17, 1.55, z, 0.05, 0.26, 0.3, HT.m("teal_s"))
+			for lz in [-0.11, 0.11]:
+				HB.cyl(h, Vector3(sx, 0.67, z + lz), 0.09, 0.9, HT.m("white"))
+				B(h, sx - sd * 0.04, 0.27, z + lz, 0.28, 0.14, 0.17, HT.m("rubber"))
+			for az in [-0.29, 0.29]:
+				HB.cyl(h, Vector3(sx, 1.42, z + az), 0.07, 0.7, HT.m("white"))
+				HB.sph(h, Vector3(sx, 1.05, z + az), 0.075, HT.m("rubber"))
+			HB.cyl(h, Vector3(sx, 1.9, z), 0.09, 0.1, HT.m("steel"))
+			HB.sph(h, Vector3(sx, 2.04, z), 0.2, HT.m("white"))
+			HB.sph(h, Vector3(sx - sd * 0.09, 2.04, z), 0.15, HT.m("brass"), 0.9)
 	S.add_block(4, -4.5, -3.5, 0.7, 7.0)
 	S.add_block(4, 3.5, 4.5, 0.7, 7.0)
 	HB.label(h, "AIRLOCK 1", Vector3(0, 3.0, 7.85), 0.2, HT.CHERRY, Vector3(0, PI, 0), true)

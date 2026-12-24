@@ -12,6 +12,14 @@
   "fuel_cell": {"name":"Fuel Cell","station":"fabricator","time":12,"inputs":{"carbon":2,"ice":1},"outputs":{"fuel_cell":1},"known":false},
   "shield_capacitor": {"name":"Shield Capacitor","station":"fabricator","time":18,"inputs":{"circuits":2,"exotic_crystal":1},"outputs":{"shield_capacitor":1},"known":false},
   "ration_pack": {"name":"Ration Pack","station":"hand","time":0,"inputs":{"plant_fibre":2,"water":2},"outputs":{"ration_pack":1},"known":false},
+  "o2_canister": {"name":"Oxygen Canister","station":"fabricator","time":5,"inputs":{"water":3,"metal":1},"outputs":{"o2_canister":1},"known":true},
+  "prop_canister": {"name":"Propellant Canister","station":"fabricator","time":5,"inputs":{"carbon":2,"metal":1},"outputs":{"prop_canister":1},"known":true},
+  "suit_tank": {"name":"Reinforced Suit Tank","station":"fabricator","time":14,"inputs":{"metal":5,"glass":2,"circuits":1},"outputs":{"suit_tank":1},"known":false,"bp":{"tier":1,"fragments":2}},
+  "cargo_pouch": {"name":"Cargo Pouch","station":"fabricator","time":10,"inputs":{"scrap":6,"metal":2},"outputs":{"cargo_pouch":1},"known":false,"bp":{"tier":1,"fragments":1}},
+  "thruster_pack": {"name":"Ion Thruster Pack","station":"fabricator","time":16,"inputs":{"metal":6,"circuits":2,"carbon":2},"outputs":{"thruster_pack":1},"known":false,"bp":{"tier":1,"fragments":2}},
+  "plasma_cutter": {"name":"Plasma Cutter","station":"fabricator","time":20,"inputs":{"metal":6,"circuits":3,"glass":2,"exotic_crystal":1},"outputs":{"plasma_cutter":1},"known":false,"bp":{"tier":2,"fragments":2}},
+  "suit_tank_2": {"name":"Deep-Dive Suit Tank","station":"fabricator","time":22,"inputs":{"metal":8,"circuits":3,"glass":3,"exotic_crystal":1},"outputs":{"suit_tank_2":1},"known":false,"bp":{"tier":2,"fragments":3}},
+  "thruster_pack_2": {"name":"Twin-Ion Thruster Pack","station":"fabricator","time":24,"inputs":{"metal":6,"circuits":4,"exotic_crystal":1},"outputs":{"thruster_pack_2":1},"known":false,"bp":{"tier":3,"fragments":3}},
   "navigation_core": {"name":"Navigation Core","station":"fabricator","time":30,"inputs":{"circuits":4,"exotic_crystal":1,"glass":2},"outputs":{"navigation_core":1},"known":false}
  },
  "experiments": {

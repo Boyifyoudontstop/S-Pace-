@@ -13,6 +13,7 @@ const RemoteShips = preload("res://scripts/remote_ships.gd")
 const NetOverlay = preload("res://scripts/net_overlay.gd")
 const Habitat = preload("res://scripts/habitat/habitat.gd")
 const Eva = preload("res://scripts/eva/eva.gd")   # EVA mining (space-eva)
+const VoyageLaunch = preload("res://scripts/voyage/core/launch.gd")   # the voyage home: what Begin starts
 
 const PLANET_R := 60000.0
 const PLANET_C0 := Vector3(0, -60000.0, 0)
@@ -194,12 +195,15 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.physical_keycode == KEY_F5 and (habitat != null or not started):
 			debug_flight()
 			return
+		if e.physical_keycode == KEY_F6 and not started and habitat == null:
+			begin_habitat()   # the old station
+			return
 		if habitat != null:
 			return   # the habitat owns the keyboard
 		match e.physical_keycode:
 			KEY_ENTER, KEY_KP_ENTER, KEY_SPACE:
 				if not started:
-					begin_habitat()
+					VoyageLaunch.start(get_tree())
 			KEY_H:
 				hud.toggle_hud()
 			KEY_ESCAPE:
